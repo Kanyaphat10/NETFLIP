@@ -2,7 +2,7 @@
     include('config.php');
     session_start();
     
-    $msg='';
+    // $msg='';
     if(isset($_POST['submit'])){
         $username = $_POST['username'];
         $password = $_POST['password'];
@@ -14,7 +14,7 @@
             $_SESSION['username'] = $row['username']; // เซ็ตค่า session
             header('location: dashboard.php');
         } else {
-            $msg = "Incorrect email or password!";
+            echo "Incorrect email or password!";
         }
     }
 ?>
