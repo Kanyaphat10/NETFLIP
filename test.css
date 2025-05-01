@@ -1,0 +1,154 @@
+*{
+    margin: 0;
+    padding: 0;
+}
+
+.dashboard{
+    background-color: #22293A;
+}
+
+/*Side Bar*/
+
+.sidebar aside{
+    background-color: #FC8A55;
+    position: fixed;
+    top: 0;
+    left: 0;
+    min-width: 100px;
+    height: 100%;
+    padding-top: 20px;
+    z-index: 2;
+}
+
+.sidebar .nav-links li {
+    margin: 20px 0 60px 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.sidebar .nav-links .nav-icon-profile{
+    width: 56px;
+    height: 57px;
+    object-fit: contain;
+}
+
+.sidebar .nav-links .nav-icon{
+    width: 72px;
+    height: 50px;
+    object-fit: contain;
+}
+
+/*Top Bar*/
+.topbar aside{
+    padding: 30px;
+    position: fixed;
+    top: 0;
+    right: 0;
+    /* justify-content: space-between; */
+    /* align-items: center; */
+    color: white;
+    z-index: 1;
+}
+
+.topbar .nav-top{
+    display: flex;
+    list-style-type: none;
+    gap: 10px;
+}
+
+.topbar .nav-top li{
+    display: inline;
+}
+
+.topbar .nav-top .nav-icon-top{
+    width: 24px;
+    height: auto;
+}
+
+main{
+    margin-left: 130px;
+}
+
+main h1{
+    margin-top: 30px;
+    margin-bottom: 50px;
+    color: white;
+}
+
+main .desktop-dashboard{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+main .dashboard-box-categories{
+    width: 205px;
+    height: 280px;
+    padding: 10px;
+    gap: 10px;
+    box-sizing: border-box;
+    border-radius: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    text-align: center;
+    background-color: #2B3349;
+}
+
+main .dashboard-box-categories .topic{
+    gap: 10px;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+main .dashboard-box-categories .topic h4{
+    font-size: 13px;
+    color: white;
+}
+
+main .dashboard-box-categories .topic img{
+    height: 24px;
+    width: 24px;
+}
+
+main .dashboard-box-categories .first h5{
+    color: #FC8A55;
+    font-size: 25px;
+    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+main .dashboard-box-categories .first{
+    width: 185px;
+    height: 100px;
+    padding: 10px;
+    box-sizing: border-box;
+    display: flex;
+    border-radius: 10px;
+    background-color: rgba(252, 138, 85, 0.32);
+}
+
+main .dashboard-box-categories .first img{
+    width: 27px;
+    height: 27px;
+}
+
+main .dashboard-box-categories .rank-other h5{
+    color: white;
+    font-size: 21px;
+}
+
+main .dashboard-box-categories .rank-other{
+    width: 87.5px;
+    height: 116px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: white;
+    background-color: rgba(217, 217, 217, 0.3);
+}
+
+main .dashboard-report-from-user{
+    width: 205px;
+    height: 280px;
+    background-color: #2B3349;
+}

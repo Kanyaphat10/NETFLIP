@@ -218,10 +218,16 @@ button{
 
 /*SIDEBAR*/
 .sidebar{
-    margin-left: 90px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    min-width: 90px;
+    min-height: 100%;
+    background-color: #FC8A55;
+    padding-top: 20px;
 }
 
-#desktop-nav{
+/* #desktop-nav{
     position: fixed;
     top: 0;
     left: 0;
@@ -230,7 +236,7 @@ button{
     background-color: #FC8A55;
     padding-top: 20px;
 
-}
+} */
 
 .nav-links li {
     margin: 20px 0 60px 0;
