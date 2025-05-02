@@ -4,6 +4,10 @@
     padding: 0;
 }
 
+.dashboard{
+    background-color: #22293A;
+}
+
 /*LANDING PAGE*/
 .landing-page{
     background-image: url('image/Howl.png');
@@ -227,17 +231,6 @@ button{
     padding-top: 20px;
 }
 
-/* #desktop-nav{
-    position: fixed;
-    top: 0;
-    left: 0;
-    min-width: 90px;
-    min-height: 100%;
-    background-color: #FC8A55;
-    padding-top: 20px;
-
-} */
-
 .nav-links li {
     margin: 20px 0 60px 0;
     width: 100%;
@@ -271,118 +264,264 @@ button{
     object-fit: contain;
 }
 
+/*SIDEBAR*/
 
-/* position: absolute;
-width: 237px;
-height: 237px;
-top: 189px;
-left: 276px; */
-/* .checkbox:checked::after {
-    content: '';
-    position: absolute;
-    left: 6px;                
-    top: 6px;
-    width: 8px;
-    height: 8px;
-    background-color: white;
-    border-radius: 50%;
-} */
-
-/*
-.login-page .form .form-layout{
-    margin: 20px;
-    display: flex;
-    justify-content: center; 
-    flex-direction: column 
-}
-
-.login-page .form .form-layout h2{
-    justify-content: center; 
-    font-size: 65px;
-    margin-top: 35px;
-    margin-left: 35px;
-    margin-right: 35px;
-    margin-bottom: 50px;
-} 
-
-.login-page .form .form-layout .form-group{
-    width: 100%;
-    
-}
-
-.login-page .form .form-layout .form-group h5{
-    font-size: 20px;
-}
-
-.login-page .form .form-layout .form-group input{
-    width: 100%;
-    height: 30px;
-    margin-top: 10px;
-    margin-bottom: 10px;
-    border-radius: 20px;
-    font-size: 15px;
-    text-align: left;
-    padding-left: 10px;
-    background-color: white;
-} */
-/*
-.login-page .form .form-layout .remember, .login-page .form .form-layout .forgot{
-    font-size: 10px;
-}
-
-.login-page .form .form-layout .help{
-    display: flex;
-    justify-content: space-between;
-    text-align: center;
-    margin-bottom: 20px;
-} */
-
-
-
-/*Navigator Bar*/
-/* #desktop-nav {
+.sidebar aside{
+    background-color: #FC8A55;
     position: fixed;
     top: 0;
     left: 0;
-    width: 90px;
-    height: 100vh; 
-    background-color: #FC8A55;
-    overflow: auto;
+    min-width: 100px;
+    height: 100%;
+    padding-top: 20px;
+    z-index: 2;
 }
 
-.nav-links {
-  list-style-type: none;
-  background-color: #FC8A55;
-  width: 100%;
-  max-width: 90px;
-  min-height: 100%;
-  padding: 0;
-  margin: 0;
+.sidebar .nav-links li {
+    margin: 20px 0 60px 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
 }
 
-li{
+.sidebar .nav-links .nav-icon-profile{
+    width: 56px;
+    height: 57px;
+    object-fit: contain;
+}
+
+.sidebar .nav-links .nav-icon{
+    width: 72px;
+    height: 50px;
+    object-fit: contain;
+}
+
+/*TOPBAR*/
+.topbar aside{
+    padding: 30px;
+    position: fixed;
+    top: 0;
+    right: 0;
+    /* justify-content: space-between; */
+    /* align-items: center; */
+    color: white;
+    z-index: 1;
+}
+
+.topbar .nav-top{
+    display: flex;
+    list-style-type: none;
+    gap: 10px;
+}
+
+.topbar .nav-top li{
+    display: inline;
+}
+
+.topbar .nav-top .nav-icon-top{
+    width: 24px;
+    height: auto;
+}
+
+/*DASHBOARD*/
+
+main{
+    margin-left: 130px;
+}
+
+main h1{
+    margin-top: 30px;
+    margin-bottom: 50px;
+    color: white;
+}
+
+main .desktop-dashboard{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+/* box categories */
+main .dashboard-box-categories{
+    width: 205px;
+    height: 280px;
+    padding: 10px;
+    gap: 10px;
+    box-sizing: border-box;
+    border-radius: 20px;
+    display: flex;
+    flex-wrap: wrap;
     text-align: center;
+    background-color: #2B3349;
 }
 
-li a {
-  display: block;
-  color: #000;
-  padding: 8px 16px;
-  text-decoration: none;
-  transition: background-color 0.3s, color 0.3s;
+main .dashboard-box-categories .topic{
+    gap: 10px;
+    display: flex;
+    flex-wrap: wrap;
 }
 
-li a:hover {
-  background-color: #555;
-  color: white;
+main .dashboard-box-categories .topic h4{
+    font-size: 13px;
+    color: white;
 }
 
-li a:hover .nav-icon {
-    opacity: 0.7; 
+main .dashboard-box-categories img{
+    height: 24px;
+    width: 24px;
 }
 
-.nav-icon {
-    width: 40px; 
-    height: 40px; 
-    object-fit: cover;
-} */
+main .dashboard-box-categories .first h5{
+    color: #FC8A55;
+    font-size: 22.5px;
+    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+main .dashboard-box-categories .first{
+    width: 185px;
+    height: 100px;
+    padding: 10px;
+    box-sizing: border-box;
+    display: flex;
+    border-radius: 10px;
+    background-color: rgba(252, 138, 85, 0.32);
+}
+
+main .dashboard-box-categories .first img{
+    width: 27px;
+    height: 27px;
+}
+
+main .dashboard-box-categories .rank-other h5{
+    color: white;
+    font-size: 20px;
+}
+
+main .dashboard-box-categories .rank-other{
+    width: 87.5px;
+    height: 116px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: white;
+    background-color: rgba(217, 217, 217, 0.3);
+}
+
+/* report from user */
+main .dashboard-report-from-user{
+    width: 330px;
+    height: 280px;
+    padding: 10px;
+    gap: 10px;
+    box-sizing: border-box;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    background-color: #2B3349;
+}
+
+main .dashboard-report-from-user .topic-report{
+    display: flex;
+    text-align: center;
+    gap: 10px;
+}
+
+main .dashboard-report-from-use img{
+    height: 24px;
+    width: 24px;
+}
+
+main .dashboard-report-from-user .topic-report h4{
+    font-size: 13px;
+    color: white;
+}
+
+/* subscriptions */
+main .dashboard-subscriptions{
+    width: 560px;
+    height: 280px;
+    padding: 10px;
+    box-sizing: border-box;
+    border-radius: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    background-color: #2B3349;
+}
+
+main .dashboard-subscriptions .topic-subscriptions{
+    width: 540px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+main .dashboard-subscriptions img{
+    height: 24px;
+    width: 24px;
+}
+
+main .dashboard-subscriptions .topic-subscriptions h4{
+    font-size: 13px;
+    color: white;
+}
+
+/*top 10 movies*/
+main .dashboard-top-10-movies{
+    width: 680px;
+    height: 280px;
+    padding: 10px;
+    box-sizing: border-box;
+    border-radius: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    background-color: #2B3349;
+}
+
+main .dashboard-top-10-movies .topic-top-10-movies{
+    width: 540px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+main .dashboard-top-10-movies img{
+    height: 24px;
+    width: 24px;
+}
+
+main .dashboard-top-10-movies .topic-top-10-movies h4{
+    font-size: 13px;
+    color: white;
+}
+
+/*age range*/
+main .dashboard-age-range{
+    width: 430px;
+    height: 280px;
+    padding: 10px;
+    box-sizing: border-box;
+    border-radius: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    background-color: #2B3349;
+}
+
+main .dashboard-age-range .topic-age-range{
+    width: 540px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+main .dashboard-age-range img{
+    height: 24px;
+    width: 24px;
+}
+
+main .dashboard-age-range .topic-age-range h4{
+    font-size: 13px;
+    color: white;
+}
