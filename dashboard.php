@@ -5,12 +5,14 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard</title>
-    <link rel="stylesheet" href="test.css">
+    <link rel="stylesheet" href="test.css?v=2.0">
 </head>
+
 <body class="dashboard">
     <?php include('sidebar.html'); ?>
     <?php include('topbar.html'); ?>
@@ -18,10 +20,10 @@
     <main>
         <h1>Dashboard</h1>
         <div class="desktop-dashboard">
-            <div  class="dashboard-box-categories">
+            <div class="dashboard-box-categories">
                 <div class="topic">
                     <img src="icon/dashboard/Top categories Icon.png" alt="Top Categories icon">
-                     <h4>Top Categories</h4>
+                    <h4>Top Categories</h4>
                 </div>
                 <div class="rank first">
                     <img src="icon/dashboard/Star Icon.png" alt="Star icon">
@@ -40,4 +42,5 @@
         </div>
     </main>
 </body>
+
 </html>
