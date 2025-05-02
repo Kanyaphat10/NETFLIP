@@ -87,11 +87,12 @@ main .dashboard-box-categories{
     height: 280px;
     padding: 10px;
     gap: 10px;
-    box-sizing: border-box;
     border-radius: 20px;
     display: flex;
     flex-wrap: wrap;
-    text-align: center;
+    justify-content: center;
+    align-items: flex-start;
+    align-content: flex-start;
     background-color: #2B3349;
 }
 
@@ -113,7 +114,8 @@ main .dashboard-box-categories .topic img{
 
 main .dashboard-box-categories .first h5{
     color: #FC8A55;
-    font-size: 25px;
+    font-size: 20px;
+    text-align: center;
     text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
 }
 
@@ -121,8 +123,8 @@ main .dashboard-box-categories .first{
     width: 185px;
     height: 100px;
     padding: 10px;
-    box-sizing: border-box;
-    display: flex;
+    align-items: flex-start;
+    flex-shrink: 0;
     border-radius: 10px;
     background-color: rgba(252, 138, 85, 0.32);
 }
