@@ -55,7 +55,7 @@
                     </label>
                     <a href="#" class="forgot">Forgot Password?</a>
                 </div>
-                <button class="btn" name="submit">Login</button>
+                <button class="btn-login" name="submit">Login</button>
             </div>
         </div>
     </body>

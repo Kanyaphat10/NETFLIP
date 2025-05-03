@@ -4,8 +4,8 @@
     padding: 0;
 }
 
-.dashboard{
-    background-color: #22293A;
+body{
+    background-color: #2B3349;
 }
 
 /*LANDING PAGE*/
@@ -206,7 +206,7 @@
     margin-bottom: 40px;
 }
 
-button{
+.btn-login{
     color: white;
     background-color: #8f4e51;
     width: 160px;
@@ -216,7 +216,7 @@ button{
     margin-left: 25%;
 }
 
-.btn:hover{
+.btn-login:hover{
     background-color: black;
 }
 
@@ -325,6 +325,9 @@ button{
 
 /*DASHBOARD*/
 
+.dashboard{
+    background-color: #22293A;
+}
 main{
     margin-left: 130px;
 }
@@ -524,4 +527,13 @@ main .dashboard-age-range img{
 main .dashboard-age-range .topic-age-range h4{
     font-size: 13px;
     color: white;
+}
+
+/*ABOUT MOVIE*/
+
+main .desktop-about-movie{
+    width: 1135px;
+    height: 570px;
+    background-color: #22293A;
+    border-radius: 20px;
 }

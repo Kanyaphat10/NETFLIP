@@ -68,9 +68,7 @@
                         <img src="icon/dashboard/Age Range Icon.png" alt="Age Range icon">
                         <h4>Age Range</h4>
                     </div>
-                    <div>
-css/style.css
-                    </div>
+                    <div></div>
                 </div>
             </div>
         </main>
