@@ -45,7 +45,7 @@
                 <div class="form-input">
                     <input type="text" id="username" name="username" placeholder="Enter your username" class="form-control" required />
                 </div >
-                <label for="username" class="password">Password</label>
+                <label for="password" class="password">Password</label>
                 <div class="form-input">
                     <input type="password" id="password" name="password" placeholder="Enter your password" class="form-control" required />
                 </div>
