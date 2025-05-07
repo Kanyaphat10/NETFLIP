@@ -73,8 +73,14 @@ body{
 
 /*LOGIN*/
 .login-page{
-    background-color: #0C2236;
-    overflow: hidden;
+    /* background-color: #0C2236;
+    overflow: hidden; */
+    background-image: url('image/login.png');
+    background-size: cover;
+    background-position:
+    center;
+    background-repeat: no-repeat;
+    background-attachment: fixed; 
 }
 
 .login-page .loco-netflip{
@@ -83,7 +89,7 @@ body{
     top: 33px;
 }
 
-.login-page .cloud-group .cloud-1{
+/* .login-page .cloud-group .cloud-1{
     position: absolute;
     width: 1530px;
     height: 1530px;
@@ -135,7 +141,7 @@ body{
     top: 189px;
     left: 350px;
     z-index: 6;
-}
+} */
 
 .login-page .form{
     position: absolute;
@@ -677,4 +683,303 @@ main .desktop-about-movie-add .add-info input{
     box-sizing: border-box;
     background-color: #22293A;
     border-radius: 20px;
+}
+
+/*MANAGE PERSON*/
+main .desktop-manage-person{
+    /* width: 100%;
+    max-width: 1135px;
+    aspect-ratio: 2 / 1; 
+    margin: 0 auto; */
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    gap: 20px;
+    padding: 30px;
+}
+
+.manage-person main h1{
+    margin-top: 30px;
+    margin-bottom: -10px;
+    color: white;
+}
+
+main .desktop-manage-person .btn-manage-person{
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 10px;
+   
+}
+
+main .desktop-manage-person .btn-manage-person .studio{
+    color: white;
+    width: 148px;
+    height: 35px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #F6724B;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+main .desktop-manage-person .btn-manage-person .person{
+    color: white;
+    width: 148px;
+    height: 35px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #223C63;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+main .table-manage-person{
+    width: 1135px;
+    height: 570px;
+    background-color: #22293A;
+    border-radius: 20px;
+
+}
+
+/*MANAGE STUDIO*/
+main .desktop-manage-studio{
+    /* width: 100%;
+    max-width: 1135px;
+    aspect-ratio: 2 / 1; 
+    margin: 0 auto; */
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    gap: 20px;
+    padding: 30px;
+}
+
+.manage-studio main h1{
+    margin-top: 30px;
+    margin-bottom: -10px;
+    color: white;
+}
+
+main .desktop-manage-studio .btn-manage-studio{
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 10px;
+   
+}
+
+main .desktop-manage-studio .btn-manage-studio .person{
+    color: white;
+    width: 148px;
+    height: 35px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #F6724B;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+main .desktop-manage-studio .btn-manage-studio .studio{
+    color: white;
+    width: 148px;
+    height: 35px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #223C63;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+main .table-manage-studio{
+    width: 1135px;
+    height: 570px;
+    background-color: #22293A;
+    border-radius: 20px;
+
+}
+
+main .desktop-add-studio .label-info{
+    color: #FC8A55;
+    font-size: 16px;
+}
+
+main .desktop-add-studio input {
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+.desktop-add-studio{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.add-studio-info{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 320px;
+    height: 375px;
+    background-color: #22293A;
+    border-radius: 20px;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+.add-studio-info button{
+    color: white;
+    width: 295px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    border: none;
+    align-items: center;
+    background-color: #223C63;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+}
+
+/*MANAGE USER*/
+
+.desktop-manage-user{
+    display: flex;
+    padding: 0px 20px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 60px;
+}
+
+main .manage-user .show-edit{
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 326px;
+    height: 400px;
+    background-color: #22293A;
+    padding: 15px;
+    box-sizing: border-box;
+    border-radius: 20px;
+}
+
+main .manage-user .label-info{
+    color: #FC8A55;
+    font-size: 16px;
+}
+
+main .manage-user .show-edit input{
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+.form-edit-info{
+    width: 296px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid #D9D9D9;
+    background-color: rgba(255, 255, 255, 0.46);
+}
+
+.search-username {
+    position: relative;
+    width: 296px;
+}
+
+.search-username .form-search {
+    width: 100%;
+    height: 34px;
+    padding: 10px 40px 10px 10px; 
+    box-sizing: border-box;
+    background-color: rgba(255, 255, 255, 0.46);
+    border-radius: 10px;
+    border: none;
+}
+
+.search-username .search-button {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+.search-username .search-button img {
+    width: 20px;
+    height: 20px;
+}
+.show-edit .save {
+    color: white;
+    width: 296px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #223C63;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    border: none;
+    cursor: pointer;
+}
+
+.show-edit .save:hover{
+    font-weight: bold;
+    color: #223C63;
+    border: 1px solid #D9D9D9;
+    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    background-color: white;
+}
+
+.show-edit .delete {
+    color: white;
+    width: 296px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #FC8A55;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    border: none;
+    cursor: pointer;
+}
+
+.show-edit .delete:hover{
+    font-weight: bold;
+    color: #FC8A55;
+    border: 1px solid #D9D9D9;
+    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    background-color: white;
 }

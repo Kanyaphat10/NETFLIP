@@ -29,14 +29,14 @@
 </head>
 <body class ="login-page">
     <img src="icon/decoration/loco.png" alt="loco" class="loco-netflip">
-    <div class="cloud-group">
+    <!-- <div class="cloud-group">
         <img src="icon/decoration/Dec_ Login5.png" alt="cloud" class="cloud-1">
         <img src="icon/decoration/Dec_ Login6.png" alt="cloud" class="cloud-2">
         <img src="icon/decoration/Dec_ Login1.png" alt="movie" class="movie-1">
         <img src="icon/decoration/Dec_ Login2.png" alt="movie" class="movie-2">
         <img src="icon/decoration/Dec_ Login3.png" alt="movie" class="movie-3">
         <img src="icon/decoration/Dec_ Login4.png" alt="movie" class="movie-4">
-    </div>
+    </div> -->
     <div class="form">
         <div class="form-layout">
             <form action="" method="post">
