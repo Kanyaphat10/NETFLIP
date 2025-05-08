@@ -108,6 +108,7 @@ if (isset($_POST['delete'])) {
             <div class="manage-user">
                 <?php if ($showForm): ?>
                     <form action="" method="POST">
+                        <input type="hidden" name="username" value="<?php echo htmlspecialchars($username); ?>" />
 
                         <!-- <input type="hidden" name="customerid" value="<?php echo htmlspecialchars($customerid); ?>" />
                         <input type="hidden" name="Password" value="<?php echo htmlspecialchars($password); ?>" /> -->
@@ -135,9 +136,11 @@ if (isset($_POST['delete'])) {
                                             <?php
                                             $country_result = mysqli_query($conn, "SELECT * FROM list WHERE ListID LIKE 'Cou%'");
                                             while ($ct = mysqli_fetch_array($country_result)) {
-                                                echo '<option value="' . $ct['ListID'] . '">' . $ct['Description'] . '</option>';
+                                                $selected = ($ct['ListID'] == $country) ? 'selected' : '';
+                                                echo '<option value="' . $ct['ListID'] . '" ' . $selected . '>' . $ct['Description'] . '</option>';
                                             }
                                             ?>
+
                                         </select>
                                     </div>
                                 </div>
