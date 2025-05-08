@@ -26,7 +26,37 @@ session_start();
                 <!-- <a href="add_person.php" class="person">Edit Person</a> -->
             </div>
             <div class="table-manage-person">
+                <form action="" method="POST">
+                    <table>
+                        <tr>
+                            <th>Fistname</th>
+                            <th>Middlename</th>
+                            <th>Lastname</th>
+                            <th>Birthdate</th>
+                            <th>Gender</th>
+                            <th>Studio</th>
+                        </tr>
+                        <?php
+                        $sql = "SELECT Firstname, Middlename, Lastname, Birthdate, Gender, studio.Name FROM person LEFT JOIN studio ON person.StudioID = studio.StudioID;";
+                        $result = mysqli_query($conn, $sql);
 
+                        if (mysqli_num_rows($result) > 0) {
+                            while ($row = mysqli_fetch_assoc($result)) {
+                                echo "<tr onclick='showEditButton(this, \"" . $row["Name"] . "\")'>";
+                                echo "<td>" . $row["Firstname"] . "</td>";
+                                echo "<td>" . $row["Middlename"] . "</td>";
+                                echo "<td>" . $row["Lastname"] . "</td>";
+                                echo "<td>" . $row["Birthdate"] . "</td>";
+                                echo "<td>" . $row["Gender"] . "</td>";
+                                echo "<td>" . $row["Name"] . "</td>";
+                                echo "</tr>";
+                            }
+                        } else {
+                            echo "<tr><td colspan='4'>No results found</td></tr>";
+                        }
+                        ?>
+                    </table>
+                </form>
             </div>
         </div>
     </main>

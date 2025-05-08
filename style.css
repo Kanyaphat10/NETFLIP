@@ -808,11 +808,28 @@ main .desktop-manage-studio .btn-manage-studio .studio{
 }
 
 main .table-manage-studio{
-    width: 1135px;
-    height: 570px;
+    width: 100%;
     background-color: #22293A;
     border-radius: 20px;
+    padding: 25px;
+    box-sizing: border-box;
+    max-height: 570px;
+    overflow-y: auto;
 
+}
+
+main .table-manage-studio table{
+    border-collapse: collapse;
+}
+
+main .table-manage-studio th{
+    background-color: #223C63;
+}
+main .table-manage-studio td, th{
+    border: 1px solid #B9B9B9;
+    text-align: left;
+    padding: 8px;
+    color: white;
 }
 
 main .desktop-add-studio .label-info{
@@ -870,6 +887,11 @@ main .desktop-add-studio input {
     justify-content: center;
     align-items: center;
     gap: 60px;
+}
+
+.content-manage-user{
+    display: flex;
+    gap: 170px;
 }
 
 main .manage-user .show-edit{
@@ -932,6 +954,7 @@ main .manage-user .show-edit input{
     width: 20px;
     height: 20px;
 }
+
 .show-edit .save {
     color: white;
     width: 296px;
@@ -982,4 +1005,37 @@ main .manage-user .show-edit input{
     text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
     box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
     background-color: white;
+}
+
+
+.subscription-user{
+    width: 285px;
+    height: 425px;
+    border: 1px solid #E6E6E6;
+    padding: 32px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    color: white;
+}
+
+.info-subscription{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.subscription-user h3, sup, span{
+    font-size: 24px;
+}
+
+.subscription-user p{
+    font-weight: bold;
+    font-size: 48px;
+}
+
+.subscription-user ul{
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }

@@ -1,8 +1,7 @@
 <?php
     include('config.php');
     session_start();
-    
-    // $msg='';
+
     if(isset($_POST['submit'])){
         $username = $_POST['username'];
         $password = $_POST['password'];

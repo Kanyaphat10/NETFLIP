@@ -2,17 +2,16 @@
 include('config.php');
 session_start();
 
-$username = "";
-$email = $phone = $birthdate = $country = $customerid = "";
+$username = $email = $phone = $birthdate = $country = $customerid = $creditid = $createdate = $subscriptid = $start = $expire = $profileImage = "";
 $status = 0;
-$profileImage = "";
 $showForm = false;
 
 if (isset($_POST['search'])) {
     $username = $_POST['username'] ?? '';
 
     if (!empty($username)) {
-        $select = "SELECT * FROM Customer WHERE Username = '$username'";
+        $select = "SELECT * FROM Customer JOIN customer_subscript ON Customer.CustomerID = customer_subscript.CustomerID JOIN subscript ON subscript.SubscriptID = customer_subscript.SubscriptID JOIN package ON subscript.Name_of_package = package.Name_of_package WHERE Customer.Username = '$username'";
+
         $result = mysqli_query($conn, $select);
 
         if (mysqli_num_rows($result) > 0) {
@@ -25,6 +24,14 @@ if (isset($_POST['search'])) {
             $customerid = $row['CustomerID'];
             $password = $row['Password'];
             $profileImage = base64_encode($row['ProfileImage']);
+            $name_of_package = $row['Name_of_package'];
+            $start = $row['StartDate'];
+            $cost = $row['Cost'];
+            $expire = $row['ExpireDate'];
+            $createdate = $row['CreateDate'];
+            $subscriptid = $row['SubscriptID'];
+            $creditid = $row['CreditID'];
+
             $showForm = true;
         } else {
             echo "<script>alert('User not found');</script>";
@@ -68,7 +75,6 @@ if (isset($_POST['delete'])) {
         echo "<script>alert('DELETE failed: " . mysqli_error($conn) . "');</script>";
     }
 }
-
 
 
 ?>
@@ -165,12 +171,28 @@ if (isset($_POST['delete'])) {
                                 <?php else: ?>
                                     <img src="icon/User.png" width="150"><br><br>
                                 <?php endif; ?>
+                                <h1 name="username"><?php echo htmlspecialchars($username); ?></h1>
                                 <label name="Password">Password : <?php echo htmlspecialchars($password); ?></label>
                             </div>
 
                             <div class="subscription-user">
+                                <div class="info-subscription">
+                                    <h3><?php echo htmlspecialchars($name_of_package); ?></h3>
+                                    <p><sup>$</sup><?php echo htmlspecialchars($cost); ?><span>/mo</span></p>
 
+                                    <ul>
+                                        <li>Start At <?php echo htmlspecialchars($start); ?></li>
+                                        <li>Expire At <?php echo htmlspecialchars($expire); ?></li>
+                                        <li>Create Date <?php echo htmlspecialchars($createdate); ?></li>
+                                        <li>Subscript ID: <?php echo htmlspecialchars($subscriptid); ?></li>
+                                        <li>Credit ID: <?php echo htmlspecialchars($creditid); ?></li>
+                                    </ul>
+                                </div>
+                                <div class="btm-edit-subscription">
+                                    <a href="select_package.php">Edit</a>
+                                </div>
                             </div>
+
                         </div>
                     </form>
 
