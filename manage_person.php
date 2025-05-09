@@ -23,7 +23,6 @@ session_start();
             <div class="btn-manage-person">
                 <a href="manage_studio.php" class="studio">Manage Studio</a>
                 <a href="add_person.php" class="person">Add Person</a>
-                <!-- <a href="add_person.php" class="person">Edit Person</a> -->
             </div>
             <div class="table-manage-person">
                 <form action="" method="POST">
@@ -35,9 +34,10 @@ session_start();
                             <th>Birthdate</th>
                             <th>Gender</th>
                             <th>Studio</th>
+                            <th>Action</th>
                         </tr>
                         <?php
-                        $sql = "SELECT Firstname, Middlename, Lastname, Birthdate, Gender, studio.Name FROM person LEFT JOIN studio ON person.StudioID = studio.StudioID;";
+                        $sql = "SELECT person.PersonID, Firstname, Middlename, Lastname, Birthdate, Gender, studio.Name FROM person LEFT JOIN studio ON person.StudioID = studio.StudioID;";
                         $result = mysqli_query($conn, $sql);
 
                         if (mysqli_num_rows($result) > 0) {
@@ -49,6 +49,7 @@ session_start();
                                 echo "<td>" . $row["Birthdate"] . "</td>";
                                 echo "<td>" . $row["Gender"] . "</td>";
                                 echo "<td>" . $row["Name"] . "</td>";
+                                echo "<td><a href='edit_studio.php?id=" . $row["PersonID"] . "'>Edit</a></td>";
                                 echo "</tr>";
                             }
                         } else {

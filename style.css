@@ -822,9 +822,28 @@ main .table-manage-studio table{
     border-collapse: collapse;
 }
 
+main .table-manage-studio table{
+    width: 100%;
+}
+
 main .table-manage-studio th{
     background-color: #223C63;
+    text-align: center;
 }
+
+main .table-manage-studio button{
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+main .table-manage-studio img{
+    width: 15px;
+    height: 15px;
+    border-radius: 15px;
+    background-color: #FC8A55;
+}
+
 main .table-manage-studio td, th{
     border: 1px solid #B9B9B9;
     text-align: left;
@@ -840,6 +859,29 @@ main .desktop-add-studio .label-info{
 main .desktop-add-studio input {
     padding: 10px;
     box-sizing: border-box;
+}
+
+.layout-edit-btn{
+    display: flex;
+    justify-content: center;
+}
+
+.btn-edit{
+    width: 50px;
+    height: 34px;
+    background-color: #3F6BFF;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    display: inline-block;
+    text-align: center;
+    line-height: 34px;
+    font-size: 14px;
+    transition: background-color 0.3s ease;
+}
+
+.btn-edit:hover{
+    background-color: #2e56cc;
 }
 
 .desktop-add-studio{

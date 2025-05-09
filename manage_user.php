@@ -116,9 +116,6 @@ if (isset($_POST['delete'])) {
                     <form action="" method="POST">
                         <input type="hidden" name="username" value="<?php echo htmlspecialchars($username); ?>" />
 
-                        <!-- <input type="hidden" name="customerid" value="<?php echo htmlspecialchars($customerid); ?>" />
-                        <input type="hidden" name="Password" value="<?php echo htmlspecialchars($password); ?>" /> -->
-
                         <div class="content-manage-user">
                             <div class="show-edit">
                                 <div class="show-info-email">
