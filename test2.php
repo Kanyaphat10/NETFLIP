@@ -1,78 +1,98 @@
-<?php
-include("config.php");
-
-$studioid = $_POST["StudioID"];
-$select = "SELECT * FROM `studio` WHERE `StudioID` = '$studioid'";
-$result = mysqli_query($conn, $select);
-$row = mysqli_fetch_assoc($result);
-$name = $row["Name"];
-$phone = $row["Phone"];
-$email = $row["Email"];
-$website = $row["Website"];
-
-if (isset($_POST["edit"])) {
-    $name = $_POST["Name"];
-    $phone = $_POST["Phone"];
-    $email = $_POST["Email"];
-    $website = $_POST["Website"];
-
-    $update = "UPDATE `studio` SET`Name`='$name',`Phone`='$phone',`Email`='$email',`Website`='$website' WHERE `StudioID` = '$studioid'";
-
-    $result = mysqli_query($conn, $update);
-
-    if (mysqli_num_rows($result) > 0) {
-    }
-}
-?>
-
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE HTML>
+<html>
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Studio</title>
-    <link rel="stylesheet" href="style.css">
+    <style>
+        .error {
+            color: #FF0000;
+        }
+    </style>
 </head>
 
 <body>
-    <?php include('sidebar.html'); ?>
-    <?php include('topbar.html'); ?>
 
-    <main>
-        <div class="desktop-add-studio">
-            <h1>Add Studio</h1>
-            <form action="" method="POST">
-                <div class="add-studio-info">
-                    <div class="name-studio-add">
-                        <label for="studio-name-info" class="label-info">Name</label>
-                        <div class="studio-name-info">
-                            <input type="text" id="studio_name" name="name" placeholder="Enter studio name" class="form-add-info" required />
-                        </div>
-                    </div>
-                    <div class="Phone-studio-add">
-                        <label for="studio-phone-info" class="label-info">Phone</label>
-                        <div class="studio-Phone-info">
-                            <input type="text" id="studio_name" name="phone" placeholder="Enter studio phone" class="form-add-info" required />
-                        </div>
-                    </div>
-                    <div class="email-studio-add">
-                        <label for="studio-email-info" class="label-info">Email</label>
-                        <div class="studio-email-info">
-                            <input type="text" id="studio_email" name="email" placeholder="Enter studio email" class="form-add-info" required />
-                        </div>
-                    </div>
-                    <div class="website-studio-add">
-                        <label for="studio-website-info" class="label-info">Website</label>
-                        <div class="studio-website-info">
-                            <input type="text" id="studio_website" name="website" placeholder="Enter studio website" class="form-add-info" required />
-                        </div>
-                    </div>
-                    <button type="submit" name="add" class="save">Add Studio</button>
-                </div>
-            </form>
-        </div>
-    </main>
+    <?php
+    // define variables and set to empty values
+    $nameErr = $emailErr = $genderErr = $websiteErr = "";
+    $name = $email = $gender = $comment = $website = "";
+
+    if ($_SERVER["REQUEST_METHOD"] == "POST") {
+        if (empty($_POST["name"])) {
+            $nameErr = "Name is required";
+        } else {
+            $name = test_input($_POST["name"]);
+        }
+
+        if (empty($_POST["email"])) {
+            $emailErr = "Email is required";
+        } else {
+            $email = test_input($_POST["email"]);
+        }
+
+        if (empty($_POST["website"])) {
+            $website = "";
+        } else {
+            $website = test_input($_POST["website"]);
+        }
+
+        if (empty($_POST["comment"])) {
+            $comment = "";
+        } else {
+            $comment = test_input($_POST["comment"]);
+        }
+
+        if (empty($_POST["gender"])) {
+            $genderErr = "Gender is required";
+        } else {
+            $gender = test_input($_POST["gender"]);
+        }
+    }
+
+    function test_input($data)
+    {
+        $data = trim($data);
+        $data = stripslashes($data);
+        $data = htmlspecialchars($data);
+        return $data;
+    }
+    ?>
+
+    <h2>PHP Form Validation Example</h2>
+    <p><span class="error">* required field</span></p>
+    <form method="post" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>">
+        Name: <input type="text" name="name">
+        <span class="error">* <?php echo $nameErr; ?></span>
+        <br><br>
+        E-mail: <input type="text" name="email">
+        <span class="error">* <?php echo $emailErr; ?></span>
+        <br><br>
+        Website: <input type="text" name="website">
+        <span class="error"><?php echo $websiteErr; ?></span>
+        <br><br>
+        Comment: <textarea name="comment" rows="5" cols="40"></textarea>
+        <br><br>
+        Gender:
+        <input type="radio" name="gender" value="female">Female
+        <input type="radio" name="gender" value="male">Male
+        <input type="radio" name="gender" value="other">Other
+        <span class="error">* <?php echo $genderErr; ?></span>
+        <br><br>
+        <input type="submit" name="submit" value="Submit">
+    </form>
+
+    <?php
+    echo "<h2>Your Input:</h2>";
+    echo $name;
+    echo "<br>";
+    echo $email;
+    echo "<br>";
+    echo $website;
+    echo "<br>";
+    echo $comment;
+    echo "<br>";
+    echo $gender;
+    ?>
+
 </body>
 
 </html>

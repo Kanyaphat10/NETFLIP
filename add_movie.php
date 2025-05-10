@@ -2,6 +2,9 @@
 include('config.php');
 session_start();
 
+
+
+
 if (isset($_POST['submit'])) {
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
@@ -15,10 +18,42 @@ if (isset($_POST['submit'])) {
         $p_year = $_POST['production-year'];
         $e_date = $_POST['expire-date'];
         $director = $_POST['director'];
+        $ep = $_POST['ep'];
+        $cover = $_POST['cover'];
+        $ename = $_POST['ename'];
+        $duration = $_POST['duration'];
+        $media = $_POST['media'];
+        $atime = $_POST['atime'];
+        $descriptionE = $_POST['descriptionE'];
+
+        if (isset($_FILES['media']) && is_array($_FILES['media']) && $_FILES['media']['error'][$key] == 0) {
+            $media = $_FILES['media']['name'][$key];
+            $targetDir = "uploads/"; // กำหนดไดเรกทอรีสำหรับอัปโหลด
+            $targetFile = $targetDir . basename($media);
+            move_uploaded_file($_FILES["media"]["tmp_name"][$key], $targetFile);
+        } else {
+            // กรณีไม่มีไฟล์ หรือมีข้อผิดพลาดในการอัปโหลด
+            $media = null;
+        }
+        if ($media === null) {
+            echo "<script>alert('Error: Media file is required.');</script>";
+        } else {
+            // ถ้าไฟล์มีการอัปโหลดหรือไม่เป็น null
+            $stmt2 = $conn->prepare("INSERT INTO episode (Ep, Ep_name, Description, Media, cover, Time, Adding_Date, MovieID) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+            $stmt2->bind_param("sssbssss", $ep, $ename, $descriptionE, $media, $cover, $duration, $atime, $movie_id);
+
+            if (!$stmt2->execute()) {
+                echo "<script>alert('Error: " . $stmt2->error . "');</script>";
+            }
+        }
+
 
 
         $stmt = $conn->prepare("INSERT INTO movie (Name, RateAge, Rate, StudioID, Type, Country, Description, LinkID, Production_year, ExpireDate) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
         $stmt->bind_param("ssdissssis", $name, $rate_age, $rate, $studio, $type, $country, $description, $link_id, $p_year, $e_date);
+
+        $stmt2 = $conn->prepare("INSERT INTO episode(Ep, Ep_name, Description, Media, cover, Time, Adding_Date) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        $stmt2->bind_param("issbbss", $ep, $ename, $descriptionE, $media, $cover, $duration, $atime);
 
 
         if ($stmt->execute()) {
@@ -27,7 +62,14 @@ if (isset($_POST['submit'])) {
             echo "<script>alert('Error: " . $stmt->error . "');</script>";
         }
 
+        if ($stmt2->execute()) {
+            header('location: about_movie.php');
+        } else {
+            echo "<script>alert('Error: " . $stmt2->error . "');</script>";
+        }
+
         $stmt->close();
+        $stmt2->close();
         $conn->close();
     }
 }
@@ -41,64 +83,6 @@ if (isset($_POST['submit'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Movie</title>
     <link rel="stylesheet" href="style.css">
-    <!-- <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script>
-        $(document).ready(function() {
-            $("#btn1").click(function() {
-                $("#episode-extra").append(`
-                    <div class="image-episode">
-                        <div id="preview-container">
-                            <img class="preview-image" src="icon/Ep_ Cover.png" alt="Image Preview" />
-                        </div>
-                        <input type="file" class="cover" name="cover" accept="image/*" style="display: none;" onchange="previewImage(event)">
-                        <button type="button" onclick="this.previousElementSibling.click()">Insert cover</button>
-                    </div>
-                    <div class="episode-info">
-                        <div class="">
-                            <input type="text" id="episode-name" name="episode-name" placeholder="Enter episode name" class="form-add-info-episode" required />
-                        </div>
-                        <div class="">
-                            <input type="text" id="duration" name="duration" placeholder="Time (hr:min:sec)" pattern="^([0-9]{1,2}):([0-5][0-9]):([0-5][0-9])$" class="form-add-info-episode" required>
-                        </div>
-                        <div class="media-add">
-                            <input type="file" id="media" name="media" class="form-add-info-episode" style="display: none;" onchange="handleFile(event)">
-                            <button type="button" onclick="document.getElementById('media').click()" class="search-button">
-                                Media<img src="icon/Folder Icon.png" alt="search-icon">
-                            </button>
-                        </div>
-                        <div class="">
-                            <input type="time" id="adding-time" name="atime" class="form-add-info-episode">
-                        </div>
-                        <div class="">
-                            <textarea name="" id="" class="form-add-info-description-episode"></textarea>
-                        </div>
-                    </div>
-                `);
-            });
-        }); -->
-
-    <!-- // Preview image function
-        function previewImage(event) {
-            var reader = new FileReader();
-
-            // เมื่ออ่านไฟล์เสร็จแล้ว
-            reader.onload = function() {
-                // หาภาพที่ต้องการอัปเดตจาก input[type="file"]
-                var previewImage = $(event.target).closest('.image-episode').find('.preview-image')[0];
-
-                if (previewImage) {
-                    previewImage.src = reader.result; // อัปเดต src ของ <img>
-                }
-            };
-
-            // อ่านไฟล์ที่เลือก
-            reader.readAsDataURL(event.target.files[0]);
-        }
-
-        function handleFile(event) {
-            var fileName = event.target.files[0].name;
-            alert('Selected file: ' + fileName);
-        } -->
     </script>
 </head>
 
@@ -144,9 +128,9 @@ if (isset($_POST['submit'])) {
                             <select name="director" id="director" class="form-add-info">
                                 <option value="" disabled selected>Default</option>
                                 <?php
-                                $country_result = mysqli_query($conn, "SELECT p.Firstname, p.Middlename, p.Lastname, mp.MovieID FROM movie_person mp JOIN person p ON mp.PersonID = p.PersonID WHERE mp.RoleID = 'Rol01'");
-                                while ($ct = mysqli_fetch_array($country_result)) {
-                                    echo '<option value="' . $ct['PersonID'] . '">' . $ct['Firstname'] . ' ' . $ct['Middlename'] . ' ' . $ct['Lastname'] . '</option>';
+                                $director_result = mysqli_query($conn, "SELECT p.Firstname, p.Middlename, p.Lastname, mp.MovieID FROM movie_person mp JOIN person p ON mp.PersonID = p.PersonID WHERE mp.RoleID = 'Rol01'");
+                                while ($dr = mysqli_fetch_array($director_result)) {
+                                    echo '<option value="' . $dr['PersonID'] . '">' . $dr['Firstname'] . ' ' . $dr['Middlename'] . ' ' . $dr['Lastname'] . '</option>';
                                 }
                                 ?>
                             </select>
@@ -157,7 +141,7 @@ if (isset($_POST['submit'])) {
                     <div class="country-add">
                         <label for="country-name-info" class="label-info">Country</label>
                         <div class="country-name-info">
-                            <select name="country" id="country" class="form-add-info">
+                            <select name="country" id="country" class="form-add-info" required>
                                 <option value="" disabled selected>Default</option>
                                 <?php
                                 $country_result = mysqli_query($conn, "SELECT * FROM  list  WHERE ListID LIKE 'Cou%'");
@@ -239,7 +223,7 @@ if (isset($_POST['submit'])) {
                     </div>
 
                 </div>
-                <div class="add-movie-3">
+                <!-- <div class="add-movie-3">
                     <div class="add-movie-actor">
                         <div class="search-actor">
                             <label for="">Actor</label>
@@ -300,7 +284,7 @@ if (isset($_POST['submit'])) {
 
                         </div>
                     </div>
-                </div>
+                </div> -->
             </form>
         </div>
     </main>
