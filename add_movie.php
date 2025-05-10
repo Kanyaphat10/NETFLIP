@@ -41,11 +41,71 @@ if (isset($_POST['submit'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Movie</title>
     <link rel="stylesheet" href="style.css">
+    <!-- <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $("#btn1").click(function() {
+                $("#episode-extra").append(`
+                    <div class="image-episode">
+                        <div id="preview-container">
+                            <img class="preview-image" src="icon/Ep_ Cover.png" alt="Image Preview" />
+                        </div>
+                        <input type="file" class="cover" name="cover" accept="image/*" style="display: none;" onchange="previewImage(event)">
+                        <button type="button" onclick="this.previousElementSibling.click()">Insert cover</button>
+                    </div>
+                    <div class="episode-info">
+                        <div class="">
+                            <input type="text" id="episode-name" name="episode-name" placeholder="Enter episode name" class="form-add-info-episode" required />
+                        </div>
+                        <div class="">
+                            <input type="text" id="duration" name="duration" placeholder="Time (hr:min:sec)" pattern="^([0-9]{1,2}):([0-5][0-9]):([0-5][0-9])$" class="form-add-info-episode" required>
+                        </div>
+                        <div class="media-add">
+                            <input type="file" id="media" name="media" class="form-add-info-episode" style="display: none;" onchange="handleFile(event)">
+                            <button type="button" onclick="document.getElementById('media').click()" class="search-button">
+                                Media<img src="icon/Folder Icon.png" alt="search-icon">
+                            </button>
+                        </div>
+                        <div class="">
+                            <input type="time" id="adding-time" name="atime" class="form-add-info-episode">
+                        </div>
+                        <div class="">
+                            <textarea name="" id="" class="form-add-info-description-episode"></textarea>
+                        </div>
+                    </div>
+                `);
+            });
+        }); -->
+
+    <!-- // Preview image function
+        function previewImage(event) {
+            var reader = new FileReader();
+
+            // เมื่ออ่านไฟล์เสร็จแล้ว
+            reader.onload = function() {
+                // หาภาพที่ต้องการอัปเดตจาก input[type="file"]
+                var previewImage = $(event.target).closest('.image-episode').find('.preview-image')[0];
+
+                if (previewImage) {
+                    previewImage.src = reader.result; // อัปเดต src ของ <img>
+                }
+            };
+
+            // อ่านไฟล์ที่เลือก
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        function handleFile(event) {
+            var fileName = event.target.files[0].name;
+            alert('Selected file: ' + fileName);
+        } -->
+    </script>
 </head>
 
 <body class="add-movie">
     <?php include('sidebar.html'); ?>
     <?php include('topbar.html'); ?>
+
 
     <main>
         <h1>Add Movie</h1>
@@ -168,86 +228,76 @@ if (isset($_POST['submit'])) {
                         </div>
 
                     </div>
-                    <div class="episode-add">
-                        <label for="episode" class="label-info">Episode</label>
-                        <div class="add-episode">
-                            <div class="image-episode">
+                    <div class="layout-episode">
+                        <div class="episode-add">
+                            <label for="episode" class="label-info">Episode</label>
+                            <div class="add-another-episode" id="episode-list">
+                                <?php include('add_episode.html'); ?>
+                            </div>
+                        </div>
+                        <button id="btn1">Add Row</button>
+                    </div>
 
-                                <div id="preview-container">
-                                    <img id="preview-image" src="icon/Ep_ Cover.png" alt="Image Preview" />
-                                </div>
-                                <input type="file" id="cover" name="cover" accept="image/*" style="display: none;" onchange="previewImage(event)">
-                                <button type="button" onclick="document.getElementById('cover').click()">Insert cover</button>
+                </div>
+                <div class="add-movie-3">
+                    <div class="add-movie-actor">
+                        <div class="search-actor">
+                            <label for="">Actor</label>
+                            <input type="text" placeholder="Search">
+                        </div>
 
-                                <script>
-                                    function previewImage(event) {
-                                        const file = event.target.files[0];
-                                        const preview = document.getElementById('preview-image');
-                                        if (file && file.type.startsWith('image/')) {
-                                            const reader = new FileReader();
-                                            reader.onload = function(e) {
-                                                preview.src = e.target.result;
-                                            };
-                                            reader.readAsDataURL(file);
-                                        } else {
-                                            preview.src = 'icon/Ep_ Cover.png';
-                                        }
+                        <div class="list-actor">
+                            <table>
+                                <?php
+                                $sql = "SELECT Firstname, Middlename, Lastname FROM person";
+                                $result = mysqli_query($conn, $sql);
+
+                                if (mysqli_num_rows($result) > 0) {
+                                    while ($row = mysqli_fetch_assoc($result)) {
+                                        echo "<tr>";
+                                        echo "<td>" . " " . $row["Firstname"] . " " . "</td>";
+                                        echo "<td>" . " " . $row["Middlename"] . " " . "</td>";
+                                        echo "<td>" . " " . $row["Lastname"] . " " . "</td>";
+                                        echo "</tr>";
                                     }
-                                </script>
-                            </div>
-                            <div class="episode-info">
-                                <div class="">
-                                    <input type="text" id="episode-name" name="episode-name" placeholder="Enter episode name" class="form-add-info-episode" required />
-                                </div>
-                                <div class="">
-                                    <input type="text" id="duration" name="duration" placeholder="Time (hr:min:sec)" pattern="^([0-9]{1,2}):([0-5][0-9]):([0-5][0-9])$" class="form-add-info-episode" required>
+                                } else {
+                                    echo "<tr><td colspan='3'>No results found</td></tr>";
+                                }
+                                ?>
+                            </table>
+                            <script>
+                                let rows = document.querySelectorAll('table tr'); // Get all rows
+                                input.addEventListener('input', filter);
 
-                                    <!-- <button onclick="checkDuration()">ตรวจสอบ</button>
-                                        <p id="result"></p> -->
+                                function filter() {
+                                    const search = input.value.toLowerCase(); // Case insensitive search
+                                    rows.forEach(row => {
+                                        const cells = row.querySelectorAll('td');
+                                        let match = false;
 
-                                    <!-- <script>
-                                            function checkDuration() {
-                                                const input = document.getElementById('duration').value;
-                                                const regex = /^([0-9]{1,2}):([0-5][0-9]):([0-5][0-9])$/;
-                                                const result = document.getElementById('result');
-
-                                                if (regex.test(input)) {
-                                                    result.textContent = "รูปแบบถูกต้อง: " + input;
-                                                    result.style.color = "green";
-                                                } else {
-                                                    result.textContent = "รูปแบบไม่ถูกต้อง! กรุณาใช้ hh:mm:ss เช่น 01:30:45";
-                                                    result.style.color = "red";
-                                                }
+                                        cells.forEach(cell => {
+                                            if (cell.textContent.toLowerCase().includes(search)) {
+                                                match = true;
                                             }
-                                        </script> -->
-                                </div>
-                                <div class="media-add">
-                                    <!-- ซ่อน input file -->
-                                    <input type="file" id="media" name="media" class="form-add-info-episode" style="display: none;" onchange="handleFile(event)">
+                                        });
 
-                                    <!-- ปุ่มเปิด file picker -->
-                                    <button type="button" onclick="document.getElementById('media').click()" class="search-button">
-                                        Media<img src="icon/Folder Icon.png" alt="search-icon">
-                                    </button>
-
-                                    <script>
-                                        function handleFile(event) {
-                                            const file = event.target.files[0];
-                                            if (file) {
-                                                console.log("คุณเลือกไฟล์:", file.name);
-                                                // คุณสามารถเพิ่ม preview หรือ upload ตรงนี้ได้
-                                            }
+                                        if (match) {
+                                            row.style.display = '';
+                                        } else {
+                                            row.style.display = 'none';
                                         }
-                                    </script>
+                                    });
+                                }
+                            </script>
+                        </div>
 
-                                </div>
-                                <div class="">
-                                    <input type="time" id="adding-time" name="atime" class="form-add-info-episode">
-                                </div>
-                                <div class="">
-                                    <textarea name="" id="" class="form-add-info-description-episode"></textarea>
-                                </div>
-                            </div>
+                    </div>
+                    <div class="add-movie-genre">
+                        <div class="search-genre">
+
+                        </div>
+                        <div class="list-genre">
+
                         </div>
                     </div>
                 </div>

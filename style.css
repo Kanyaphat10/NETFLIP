@@ -684,20 +684,67 @@ main .desktop-about-movie-add .add-info input{
     gap: 20px;
 }
 
-
-.episode-add{
+.layout-episode {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    justify-content: flex-end;
+    align-items: flex-end;
+    padding: 14px;
+    /* padding-right: 0; */
     width: 560px;
     height: 400px;
-    padding: 15px;
-    box-sizing: border-box;
-    background-color: #22293A;
+    background-color: #22293A; 
     border-radius: 20px;
+    box-sizing: border-box; 
+    gap: 15px; 
 }
 
-.add-episode{
+.episode-add {
+    display: flex;
+    flex-direction: column;
+    gap: 15px; 
+    width: 100%;
+    height: 350px;
+    box-sizing: border-box; 
+    border-radius: 10px;
+}
+
+.add-another-episode {
+    display: flex;
+    flex-direction: column;
+    align-items: center; 
+    gap: 20px; 
+    border-radius: 10px;
+    height: 100%;
+    box-sizing: border-box;
+    width: 100%; 
+    overflow-y: scroll;
+}
+
+.layout-episode button {
+    border: none;
+    font-weight: bold;
+    color: white;
+    background-color: #223C63;
+    width: 90px;
+    height: 25px;
+    border-radius: 10px;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+.layout-episode button:hover {
+    color: #223C63;
+    background-color: white; 
+}
+
+
+#add-episode{
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+#episode-extra{
     display: flex;
     align-items: flex-start;
     gap: 20px;
@@ -769,6 +816,33 @@ main .desktop-about-movie-add .add-info input{
     background-color: rgba(255, 255, 255, 0.46);
     justify-content: space-between;
     align-items: center;
+}
+
+.add-movie-3{
+    display: flex;
+    flex-direction: column;
+    width: 245px;
+    height: 610px;
+    gap: 10px;
+}
+
+.add-movie-3 .add-movie-actor, .add-movie-genre{
+    display: flex;
+    flex-direction: column;
+    width: 245px;
+    height: 300px;
+    border-radius: 20px;
+    background-color: #22293A;
+    gap: 10px;
+}
+
+.add-movie-genre .search-actor{
+    display: flex;
+}
+
+.add-movie-genre .list-actor{
+
+    overflow-y: scroll;
 }
 /* 
 .media-add img{

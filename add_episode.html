@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+    <style></style>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $("#btn1").click(function() {
+                $("#episode-list").append(`
+                <div id="add-episode">
+                    <div class="image-episode">
+                        <div id="preview-container">
+                            <img class="preview-image" src="icon/Ep_ Cover.png" alt="Image Preview" />
+                        </div>
+                        <input type="file" class="cover" name="cover" accept="image/*" style="display: none;" onchange="previewImage(event)">
+                        <button type="button" onclick="this.previousElementSibling.click()">Insert cover</button>
+                    </div>
+                    <div class="episode-info">
+                        <div class="">
+                            <input type="text" id="episode-name" name="episode-name" placeholder="Enter episode name" class="form-add-info-episode" required />
+                        </div>
+                        <div class="">
+                            <input type="text" id="duration" name="duration" placeholder="Time (hr:min:sec)" pattern="^([0-9]{1,2}):([0-5][0-9]):([0-5][0-9])$" class="form-add-info-episode" required>
+                        </div>
+                        <div class="media-add">
+                            <input type="file" id="media" name="media" class="form-add-info-episode" style="display: none;" onchange="handleFile(event)">
+                            <button type="button" onclick="document.getElementById('media').click()" class="search-button">
+                                Media<img src="icon/Folder Icon.png" alt="search-icon">
+                            </button>
+                        </div>
+                        <div class="">
+                            <input type="time" id="adding-time" name="atime" class="form-add-info-episode">
+                        </div>
+                        <div class="">
+                            <textarea name="" id="" class="form-add-info-description-episode"></textarea>
+                        </div>
+                    </div>
+                </div>
+                `);
+            });
+        });
+
+        function previewImage(event) {
+            var reader = new FileReader();
+
+            reader.onload = function() {
+                var previewImage = $(event.target).closest('.image-episode').find('.preview-image')[0];
+
+                if (previewImage) {
+                    previewImage.src = reader.result; 
+                }
+            };
+
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        function handleFile(event) {
+            var fileName = event.target.files[0].name;
+            alert('Selected file: ' + fileName);
+        }
+    </script>
+</head>
+<body>
+    <div id="add-episode">
+        <div class="image-episode">
+            <div id="preview-container">
+                <img class="preview-image" src="icon/Ep_ Cover.png" alt="Image Preview" />
+            </div>
+            <input type="file" class="cover" name="cover" accept="image/*" style="display: none;" onchange="previewImage(event)">
+            <button type="button" onclick="this.previousElementSibling.click()">Insert cover</button>
+        </div>
+        <div class="episode-info">
+            <div class="">
+                <input type="text" id="episode-name" name="episode-name" placeholder="Enter episode name" class="form-add-info-episode" required />
+            </div>
+            <div class="">
+                <input type="text" id="duration" name="duration" placeholder="Time (hr:min:sec)" pattern="^([0-9]{1,2}):([0-5][0-9]):([0-5][0-9])$" class="form-add-info-episode" required>
+            </div>  
+            <div class="media-add">
+                <input type="file" id="media" name="media" class="form-add-info-episode" style="display: none;" onchange="handleFile(event)">
+                <button type="button" onclick="document.getElementById('media').click()" class="search-button">
+                    Media<img src="icon/Folder Icon.png" alt="search-icon">
+                </button>
+            </div>
+            <div class="">
+                <input type="time" id="adding-time" name="atime" class="form-add-info-episode">
+            </div>
+            <div class="">
+                <textarea name="" id="" class="form-add-info-description-episode"></textarea>
+            </div>
+        </div> 
+    </div>
+</body>
+</html>
