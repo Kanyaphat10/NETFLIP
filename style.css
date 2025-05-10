@@ -586,6 +586,14 @@ main .table-about-movie{
 }
 
 /*add movie*/
+main .desktop-about-movie-add{
+    display: flex;
+    width: 1130px;
+    height: 625px;
+    align-items: flex-start;
+    gap: 10px;
+    flex-shrink: 0;
+}
 main .desktop-about-movie-add form{
     display: flex;
     gap: 10px;
@@ -620,6 +628,17 @@ main .desktop-about-movie-add .add-info input{
     border: 1px solid #D9D9D9;
     background-color: rgba(255, 255, 255, 0.46);
 }
+
+.form-add-info-description{
+    width: 530px;
+    height: 130px;
+    padding: 10px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    border: 1px solid #D9D9D9;
+    background-color: rgba(255, 255, 255, 0.46);
+}
+
 
 .btn-add{
     border: none;
@@ -665,13 +684,6 @@ main .desktop-about-movie-add .add-info input{
     gap: 20px;
 }
 
-.description-add input{
-    width: 530px;
-    height: 130px;
-    padding: 10px;
-    box-sizing: border-box;
-}
-
 
 .episode-add{
     display: flex;
@@ -684,6 +696,85 @@ main .desktop-about-movie-add .add-info input{
     background-color: #22293A;
     border-radius: 20px;
 }
+
+.add-episode{
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.episode-info{
+    display: flex;
+    flex-wrap: wrap;
+    width: 366px;
+    height: 150px;
+    gap: 10px;
+}
+
+.image-episode{
+    width: 130px;
+    height: 145px;
+    gap: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.image-episode button{
+    border: none;
+    font-weight: bold;
+    color: white;
+    background-color: #223C63;
+    width: 130px;
+    height: 34px;
+    border-radius: 10px;
+    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+.form-add-info-episode{
+    width: 177px;
+    height: 21px;
+    color: rgba(219, 220, 223, 1);
+    border-radius: 10px;
+    box-sizing: border-box;
+    padding: 5px;
+    border: 1px solid #D9D9D9;
+    background-color: rgba(255, 255, 255, 0.46);
+}
+
+.form-add-info-description-episode{
+    width: 282px;
+    height: 87px;
+    padding: 10px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    border: 1px solid #D9D9D9;
+    background-color: rgba(255, 255, 255, 0.46);
+}
+
+.media-add{
+    position: relative;
+}
+
+.media-add button{
+    display: flex;
+    color: rgba(219, 220, 223, 1);
+    width: 177px;
+    height: 21px;
+    border-radius: 10px;
+    box-sizing: border-box;
+    padding: 5px;
+    border: 1px solid #D9D9D9;
+    background-color: rgba(255, 255, 255, 0.46);
+    justify-content: space-between;
+    align-items: center;
+}
+/* 
+.media-add img{
+    display: flex;
+    
+} */
 
 /*MANAGE PERSON*/
 main .desktop-manage-person{
