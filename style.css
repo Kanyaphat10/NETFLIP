@@ -976,11 +976,77 @@ main .desktop-manage-person .btn-manage-person .person{
 }
 
 main .table-manage-person{
-    width: 1135px;
-    height: 570px;
+    width: 100%;
     background-color: #22293A;
     border-radius: 20px;
+    padding: 25px;
+    box-sizing: border-box;
+    max-height: 570px;
+    overflow-y: auto;
+}
 
+main .table-manage-person table{
+    width: 100%;
+    border-collapse: collapse;
+}
+
+main .table-manage-person th{
+    background-color: #223C63;
+    text-align: center;
+}
+
+
+main .table-manage-person button{
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+main .table-manage-person img{
+    width: 15px;
+    height: 15px;
+    border-radius: 15px;
+    background-color: #FC8A55;
+}
+
+main .table-manage-person td, th{
+    border: 1px solid #B9B9B9;
+    text-align: left;
+    padding: 8px;
+    color: white;
+}
+
+main .desktop-add-person .label-info{
+    color: #FC8A55;
+    font-size: 16px;
+}
+
+main .desktop-add-person input {
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+.layout-edit-btn{
+    display: flex;
+    justify-content: center;
+}
+
+.btn-edit{
+    width: 50px;
+    height: 34px;
+    background-color: #3F6BFF;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    display: inline-block;
+    text-align: center;
+    line-height: 34px;
+    font-size: 14px;
+    transition: background-color 0.3s ease;
+}
+
+.btn-edit:hover{
+    background-color: #2e56cc;
 }
 
 /*MANAGE STUDIO*/
@@ -1052,11 +1118,8 @@ main .table-manage-studio{
 }
 
 main .table-manage-studio table{
-    border-collapse: collapse;
-}
-
-main .table-manage-studio table{
     width: 100%;
+    border-collapse: collapse;
 }
 
 main .table-manage-studio th{
@@ -1313,4 +1376,49 @@ main .manage-user .show-edit input{
     display: flex;
     flex-direction: column;
     gap: 16px;
+}
+
+/*Other Report*/
+.desktop-other-report{
+    width: 100%;
+    background-color: #22293A;
+    border-radius: 20px;
+    padding: 25px;
+    box-sizing: border-box;
+    max-height: 570px;
+    overflow-y: auto;
+    height: 570px;
+}
+
+main .desktop-other-report table{
+    width: 100%;
+    
+    border-collapse: collapse;
+}
+
+main .desktop-other-report .title-report{
+    background-color: #223C63;
+}
+
+main .desktop-other-report th{
+    text-align: center;
+}
+
+main .desktop-other-report td{
+    border: 1px solid #B9B9B9;
+    text-align: left;
+    padding: 8px;
+    color: white;
+}
+
+main .desktop-other-report .btn-file{
+    text-align: center;
+}
+
+main .desktop-other-report a{
+    color: white;
+}
+
+main .desktop-other-report .temp{
+    height: 250px;
 }

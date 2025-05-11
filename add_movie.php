@@ -78,11 +78,12 @@ if (isset($_POST['submit'])) {
             }
         }
 
-        echo "Movie and related data added successfully!";
+       
     }
 
-
-    echo "Movie and Episodes added successfully!";
+    $_SESSION['movie_id'] = $movie_id;
+    header('location: link_movie.php');
+    exit();
     $stmt->close();
 }
 ?>

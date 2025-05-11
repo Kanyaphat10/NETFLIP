@@ -1,26 +1,59 @@
 <?php
 include('config.php');
 session_start();
+
 if (!isset($_SESSION['order'])) {
     $_SESSION['order'] = 'ASC';
 }
-if (isset($_POST['filter'])) {
-    // Toggle order
-    $_SESSION['order'] = ($_SESSION['order'] == 'ASC') ? 'NONE' : 'ASC';
+
+if (isset($_GET['filter'])) {
+    $_SESSION['order'] = ($_SESSION['order'] == 'ASC') ? 'DESC' : 'ASC';
 }
-  
+
+// $firstname_filter = isset($_GET['firstname']) ? $_GET['firstname'] : '';
+// $middlename_filter = isset($_GET['middlename']) ? $_GET['middlename'] : '';
+// $lastname_filter = isset($_GET['lastname']) ? $_GET['lastname'] : '';
+// $gender_filter = isset($_GET['gender']) ? $_GET['gender'] : '';
+// $studio_filter = isset($_GET['studio']) ? $_GET['studio'] : '';
+
+$sql = "SELECT person.PersonID, Firstname, Middlename, Lastname, Birthdate, Gender, studio.Name 
+        FROM person 
+        LEFT JOIN studio ON person.StudioID = studio.StudioID 
+        WHERE 1=1";
+
+// if ($firstname_filter != '') {
+//     $sql .= " AND Firstname LIKE '%$firstname_filter%'";
+// }
+// if ($middlename_filter != '') {
+//     $sql .= " AND Middlename LIKE '%$middlename_filter%'";
+// }
+// if ($lastname_filter != '') {
+//     $sql .= " AND Lastname LIKE '%$lastname_filter%'";
+// }
+// if ($gender_filter != '') {
+//     $sql .= " AND Gender LIKE '%$gender_filter%'";
+// }
+// if ($studio_filter != '') {
+//     $sql .= " AND studio.Name LIKE '%$studio_filter%'";
+// }
+
+if ($_SESSION['order'] == 'ASC') {
+    $sql .= " ORDER BY studio.Name ASC";
+} else {
+    $sql .= " ORDER BY studio.Name DESC";
+}
+
+$result = mysqli_query($conn, $sql);
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Person</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body class="desktop-manage-person">
     <?php include('sidebar.html'); ?>
     <?php include('topbar.html'); ?>
@@ -33,29 +66,43 @@ if (isset($_POST['filter'])) {
                 <a href="add_person.php" class="person">Add Person</a>
             </div>
             <div class="table-manage-person">
-                <form action="" method="POST">
+                <form action="" method="GET">
                     <table>
                         <tr>
-                            <th>Fistname
+                            <th>Firstname
                                 <button type="submit" name="filter">
                                     <img src="icon/mdi_filter-outline.png" alt="filter-icon">
                                 </button>
+                                <!-- <input type="text" name="firstname" value="<?php echo $firstname_filter; ?>" placeholder="Filter Firstname"> -->
                             </th>
-                            <th>Middlename</th>
-                            <th>Lastname</th>
+                            <th>Middlename
+                                <button type="submit" name="filter">
+                                    <img src="icon/mdi_filter-outline.png" alt="filter-icon">
+                                </button>
+                                <!-- <input type="text" name="middlename" value="<?php echo $middlename_filter; ?>" placeholder="Filter Middlename"> -->
+                            </th>
+                            <th>Lastname
+                                <button type="submit" name="filter">
+                                    <img src="icon/mdi_filter-outline.png" alt="filter-icon">
+                                </button>
+                                <!-- <input type="text" name="lastname" value="<?php echo $lastname_filter; ?>" placeholder="Filter Lastname"> -->
+                            </th>
                             <th>Birthdate</th>
-                            <th>Gender</th>
-                            <th>Studio</th>
+                            <th>Gender
+                                <button type="submit" name="filter">
+                                    <img src="icon/mdi_filter-outline.png" alt="filter-icon">
+                                </button>
+                                <!-- <input type="text" name="gender" value="<?php echo $gender_filter; ?>" placeholder="Filter Gender"> -->
+                            </th>
+                            <th>Studio
+                                <button type="submit" name="filter">
+                                    <img src="icon/mdi_filter-outline.png" alt="filter-icon">
+                                </button>
+                                <!-- <input type="text" name="studio" value="<?php echo $studio_filter; ?>" placeholder="Filter Studio"> -->
+                            </th>
                             <th>Action</th>
                         </tr>
                         <?php
-                        if ($_SESSION['order'] == 'ASC') {
-                            $sql = "SELECT person.PersonID, Firstname, Middlename, Lastname, Birthdate, Gender, studio.Name FROM person LEFT JOIN studio ON person.StudioID = studio.StudioID ORDER BY Name ASC";
-                        } else {
-                            $sql = "SELECT person.PersonID, Firstname, Middlename, Lastname, Birthdate, Gender, studio.Name FROM person LEFT JOIN studio ON person.StudioID = studio.StudioID";
-                        }
-                        $result = mysqli_query($conn, $sql);
-
                         if (mysqli_num_rows($result) > 0) {
                             while ($row = mysqli_fetch_assoc($result)) {
                                 echo "<tr>";
@@ -65,11 +112,11 @@ if (isset($_POST['filter'])) {
                                 echo "<td>" . $row["Birthdate"] . "</td>";
                                 echo "<td>" . $row["Gender"] . "</td>";
                                 echo "<td>" . $row["Name"] . "</td>";
-                                echo "<td><a href='edit_studio.php?id=" . $row["PersonID"] . "'>Edit</a></td>";
+                                echo "<td class='layout-edit-btn'><a class='btn-edit' href='edit_studio.php?id=" . $row["PersonID"] . "'>Edit</a></td>";
                                 echo "</tr>";
                             }
                         } else {
-                            echo "<tr><td colspan='4'>No results found</td></tr>";
+                            echo "<tr><td colspan='7'>No results found</td></tr>";
                         }
                         ?>
                     </table>
@@ -78,5 +125,4 @@ if (isset($_POST['filter'])) {
         </div>
     </main>
 </body>
-
 </html>

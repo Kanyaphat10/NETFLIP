@@ -1,0 +1,159 @@
+Description,Number_of_user
+America,1
+Korea,1
+Thailand,0
+China,0
+Japan,0
+"Movie Name",Number_of_view
+gwrtgrertg,0
+vvvv,0
+htdfgh,0
+ะำห,0
+etreterghrt,0
+htr,0
+"Hello world",0
+cvrerfw,0
+rwfrew,0
+check,0
+234Like,0
+test555,0
+dfg,0
+fhhd,0
+หกดเ้ิะพดเ้,0
+ergfdrwaefdredf,0
+herhygrt,0
+hfdg,0
+tttttttttttttttttttt,0
+test,0
+"test pic",0
+ddfsgdefrg,0
+rtuyh,0
+dfv,0
+fcdex,0
+sda,0
+drtyjty,0
+tjhfdgkbfdvcr,0
+dtrygrtdf,0
+testfinal1,0
+ฟ,0
+"I like you",0
+etrygf,0
+dhfrtdfyhretdyh,0
+MovieID,Name,ExpireDate,Remaining_time_Month,Remaining_time_days
+19,gwrtgrertg,2025-05-01,0,-11
+29,vvvv,2025-05-01,0,-11
+28,vvvv,2025-05-01,0,-11
+52,herhygrt,2025-05-01,0,-11
+20,gwrtgrertg,2025-05-01,0,-11
+16,etreterghrt,2025-05-02,0,-10
+42,ergfdrwaefdredf,2025-05-02,0,-10
+56,dfg,2025-05-02,0,-10
+21,rtuyh,2025-05-02,0,-10
+15,hfdg,2025-05-02,0,-10
+51,testfinal1,2025-05-03,0,-9
+50,testfinal1,2025-05-03,0,-9
+35,test,2025-05-06,0,-6
+41,dtrygrtdf,2025-05-06,0,-6
+48,"test pic",2025-05-07,0,-5
+31,dfv,2025-05-08,0,-4
+17,drtyjty,2025-05-08,0,-4
+58,ddfsgdefrg,2025-05-08,0,-4
+36,"Hello world",2025-05-08,0,-4
+26,tjhfdgkbfdvcr,2025-05-09,0,-3
+57,dhfrtdfyhretdyh,2025-05-09,0,-3
+14,ying,2025-05-10,0,-2
+49,cvrerfw,2025-05-10,0,-2
+40,test,2025-05-10,0,-2
+39,test,2025-05-10,0,-2
+37,test,2025-05-10,0,-2
+38,test,2025-05-10,0,-2
+53,ะำห,2025-05-10,0,-2
+23,ฟ,2025-05-10,0,-2
+47,etrygf,2025-05-10,0,-2
+44,fcdex,2025-05-14,0,2
+33,234Like,2025-05-14,0,2
+46,test555,2025-05-15,0,3
+45,test555,2025-05-15,0,3
+27,หกดเ้ิะพดเ้,2025-05-15,0,3
+24,tttttttttttttttttttt,2025-05-16,0,4
+59,rwfrew,2025-05-16,0,4
+55,sda,2025-05-17,0,5
+54,sda,2025-05-17,0,5
+18,fhhd,2025-05-22,0,10
+25,htr,2025-05-23,0,11
+43,htdfgh,2025-05-24,0,12
+34,"I like you",2025-05-30,0,18
+22,check,2025-05-31,0,19
+CustomerID,Username,Last_View_Time
+"Studio Name",COUNT_of_movie
+hihkylrtjhkldrtj,0
+"gfb ",0
+"gfb ",0
+uhgvfd,0
+rer,0
+56hty,0
+56hty,0
+test1,0
+test1,0
+h6brtgh,0
+dreg,0
+dreg,0
+dreg,0
+hi,0
+po,0
+yo,0
+test,0
+"Disney Animation Studios",0
+"Disney Animation Studios",0
+DreamWorks,0
+"Pixar Animation Studios",0
+"Studio Ghibli",0
+"Illumination Entertainment",0
+"Blue Sky Studios",0
+"Sony Pictures Animation",0
+"Laika Studios",0
+"Aardman Animations",0
+"Nickelodeon Animation",0
+"Disney Animation Studios",0
+6utyuj,2
+"Workpoint Studio",3
+GD,4
+GTH,8
+"CJ Major",12
+"Netflix Thailand",15
+"Movie Name",Count_of_favorite_movie
+ying,1
+gwrtgrertg,0
+vvvv,0
+htdfgh,0
+ะำห,0
+etreterghrt,0
+htr,0
+"Hello world",0
+cvrerfw,0
+rwfrew,0
+check,0
+234Like,0
+test555,0
+dfg,0
+fhhd,0
+หกดเ้ิะพดเ้,0
+ergfdrwaefdredf,0
+herhygrt,0
+hfdg,0
+tttttttttttttttttttt,0
+test,0
+"test pic",0
+ddfsgdefrg,0
+rtuyh,0
+dfv,0
+fcdex,0
+sda,0
+drtyjty,0
+tjhfdgkbfdvcr,0
+dtrygrtdf,0
+testfinal1,0
+ฟ,0
+"I like you",0
+etrygf,0
+dhfrtdfyhretdyh,0

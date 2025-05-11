@@ -1,13 +1,27 @@
 <?php
 include('config.php');
 session_start();
+
 if (!isset($_SESSION['order'])) {
     $_SESSION['order'] = 'ASC';
 }
+
 if (isset($_POST['filter'])) {
-    // Toggle order
-    $_SESSION['order'] = ($_SESSION['order'] == 'ASC') ? 'NONE' : 'ASC';
+    $_SESSION['order'] = ($_SESSION['order'] == 'ASC') ? 'DESC' : 'ASC';
 }
+
+// $studio_filter = isset($_POST['studio_name']) ? $_POST['studio_name'] : '';
+
+
+$sql = "SELECT StudioID, Name, Phone, Email, Website FROM studio WHERE 1=1";
+
+// if ($studio_filter != '') {
+//     $sql .= " AND Name LIKE '%$studio_filter%'";
+// }
+
+$sql .= " ORDER BY Name " . $_SESSION['order'];
+
+$result = mysqli_query($conn, $sql);
 ?>
 
 <!DOCTYPE html>
@@ -39,6 +53,7 @@ if (isset($_POST['filter'])) {
                                 <button type="submit" name="filter">
                                     <img src="icon/mdi_filter-outline.png" alt="filter-icon">
                                 </button>
+                                <!-- <input type="text" name="studio_name" value="<?php echo $studio_filter; ?>" placeholder="Filter by Name"> -->
                             </th>
                             <th>Phone</th>
                             <th>Email</th>
@@ -46,12 +61,6 @@ if (isset($_POST['filter'])) {
                             <th>Action</th>
                         </tr>
                         <?php
-                        if ($_SESSION['order'] == 'ASC') {
-                            $sql = "SELECT StudioID, Name, Phone, Email, Website FROM studio ORDER BY Name ASC";
-                        } else {
-                            $sql = "SELECT StudioID, Name, Phone, Email, Website FROM studio";
-                        }
-                        $result = mysqli_query($conn, $sql);
                         if (mysqli_num_rows($result) > 0) {
                             while ($row = mysqli_fetch_assoc($result)) {
                                 echo "<tr>";
@@ -60,7 +69,6 @@ if (isset($_POST['filter'])) {
                                 echo "<td>" . $row["Email"] . "</td>";
                                 echo "<td>" . $row["Website"] . "</td>";
                                 echo "<td class='layout-edit-btn'><a class='btn-edit' href='edit_studio.php?id=" . $row["StudioID"] . "'>Edit</a></td>";
-
                                 echo "</tr>";
                             }
                         } else {
