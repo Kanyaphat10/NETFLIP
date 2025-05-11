@@ -1,6 +1,14 @@
 <?php
 include('config.php');
 session_start();
+if (!isset($_SESSION['order'])) {
+    $_SESSION['order'] = 'ASC';
+}
+if (isset($_POST['filter'])) {
+    // Toggle order
+    $_SESSION['order'] = ($_SESSION['order'] == 'ASC') ? 'NONE' : 'ASC';
+}
+  
 ?>
 
 <!DOCTYPE html>
@@ -28,7 +36,11 @@ session_start();
                 <form action="" method="POST">
                     <table>
                         <tr>
-                            <th>Fistname</th>
+                            <th>Fistname
+                                <button type="submit" name="filter">
+                                    <img src="icon/mdi_filter-outline.png" alt="filter-icon">
+                                </button>
+                            </th>
                             <th>Middlename</th>
                             <th>Lastname</th>
                             <th>Birthdate</th>
@@ -37,12 +49,16 @@ session_start();
                             <th>Action</th>
                         </tr>
                         <?php
-                        $sql = "SELECT person.PersonID, Firstname, Middlename, Lastname, Birthdate, Gender, studio.Name FROM person LEFT JOIN studio ON person.StudioID = studio.StudioID;";
+                        if ($_SESSION['order'] == 'ASC') {
+                            $sql = "SELECT person.PersonID, Firstname, Middlename, Lastname, Birthdate, Gender, studio.Name FROM person LEFT JOIN studio ON person.StudioID = studio.StudioID ORDER BY Name ASC";
+                        } else {
+                            $sql = "SELECT person.PersonID, Firstname, Middlename, Lastname, Birthdate, Gender, studio.Name FROM person LEFT JOIN studio ON person.StudioID = studio.StudioID";
+                        }
                         $result = mysqli_query($conn, $sql);
 
                         if (mysqli_num_rows($result) > 0) {
                             while ($row = mysqli_fetch_assoc($result)) {
-                                echo "<tr onclick='showEditButton(this, \"" . $row["Name"] . "\")'>";
+                                echo "<tr>";
                                 echo "<td>" . $row["Firstname"] . "</td>";
                                 echo "<td>" . $row["Middlename"] . "</td>";
                                 echo "<td>" . $row["Lastname"] . "</td>";
