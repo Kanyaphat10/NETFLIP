@@ -89,6 +89,14 @@ body{
     top: 33px;
 }
 
+.manage-admin-s{
+    display: flex;
+}
+
+.switch{
+    align-items: flex-end;
+}
+
 /* .login-page .cloud-group .cloud-1{
     position: absolute;
     width: 1530px;
