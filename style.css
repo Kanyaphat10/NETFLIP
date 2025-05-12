@@ -1422,3 +1422,59 @@ main .desktop-other-report a{
 main .desktop-other-report .temp{
     height: 250px;
 }
+
+/*link movie*/
+main .desktop-link-movie{
+     display: flex;
+    flex-direction: row; 
+    gap: 30px;
+}
+
+main .desktop-link-movie form{
+    width: 245px;
+}
+/*
+main .desktop-link-movie .label-info{
+    color: #FC8A55;
+    font-size: 16px;
+}
+
+main .desktop-link-movie .link-info{
+    display: flex;
+    flex-direction: column;
+    width: 345px;
+    height: 220px;
+     align-items: center; 
+}
+
+main .desktop-link-movie .fill-info-link{
+    display: flex;
+    flex-direction: column;
+    background-color: #22293A;
+    gap: 15px;
+    border-radius: 20px;
+    padding: 15px;
+    box-sizing: border-box;
+    width: 325px;
+    height: 165px;
+}
+
+.movie-linked h1{
+    color: #FC8A55;
+}
+
+main .desktop-link-movie .movie-linked{
+    display: flex;
+    flex-direction: column;
+}
+
+main .desktop-link-movie .table-link-movie{
+    display: flex;
+    flex-direction: column;
+    width: 300px;
+    height: 200px;
+    overflow-y: scroll;
+    background-color: rgba(255, 255, 255, 0.46);
+    border: 1px solid #D9D9D9;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+} */

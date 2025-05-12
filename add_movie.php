@@ -82,8 +82,13 @@ if (isset($_POST['submit'])) {
     }
 
     $_SESSION['movie_id'] = $movie_id;
-    header('location: link_movie.php');
-    exit();
+    echo "<script>
+            if (confirm('ต้องการเชื่อมภาคต่อไหม?')) {
+                window.location.href = 'link_movie.php'; // If OK
+            } else {
+                window.location.href = 'about_movie.php'; // If Cancel
+            }
+          </script>";
     $stmt->close();
 }
 ?>

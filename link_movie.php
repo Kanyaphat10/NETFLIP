@@ -2,11 +2,9 @@
 include('config.php');
 session_start();
 
-// ตรวจสอบว่ามี movie_id ใน session หรือไม่
 if (isset($_SESSION['movie_id'])) {
     $movie_id = $_SESSION['movie_id'];
 
-    // ดึงข้อมูลหนังจากฐานข้อมูลที่มี movie_id ตรงกับ session
     $sql = "SELECT Name FROM movie WHERE MovieID = ?";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $movie_id);
@@ -26,35 +24,69 @@ if (isset($_SESSION['movie_id'])) {
 }
 
 if (isset($_POST['submit'])) {
-    // Get priority from the form
     $priority = $_POST['priority'];
+    $omovie_id = $_POST['OmovieID'];
 
-    // ตรวจสอบว่ามีข้อมูลเกี่ยวกับ movie นี้ในตาราง link หรือไม่
-    $select = "SELECT LinkID FROM link WHERE MovieID = ?";
-    $stmt_select = $conn->prepare($select);
-    $stmt_select->bind_param("i", $movie_id);
-    $stmt_select->execute();
-    $result = $stmt_select->get_result();
+    // ตรวจสอบ LinkID ของทั้ง movie_id และ omovie_id
+    $linkid1 = null;
+    $linkid2 = null;
 
-    if (mysqli_num_rows($result) > 0) {
-        // หากมีข้อมูลแล้ว ให้ดึง LinkID มา
-        $row = mysqli_fetch_assoc($result);
-        $linkid = $row["LinkID"];
-        echo "Movie is already linked with LinkID: $linkid";
-        $sql = "INSERT INTO link (LinkID, MovieID, Priority) VALUES ?, (?, ?)";
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("iii",$linkid, $movie_id, $priority);
+    $stmt1 = $conn->prepare("SELECT LinkID FROM link WHERE MovieID = ?");
+    $stmt1->bind_param("i", $movie_id);
+    $stmt1->execute();
+    $result1 = $stmt1->get_result();
+    if ($result1->num_rows > 0) {
+        $row1 = $result1->fetch_assoc();
+        $linkid1 = $row1['LinkID'];
+    }
+
+    $stmt2 = $conn->prepare("SELECT LinkID FROM link WHERE MovieID = ?");
+    $stmt2->bind_param("i", $omovie_id);
+    $stmt2->execute();
+    $result2 = $stmt2->get_result();
+    if ($result2->num_rows > 0) {
+        $row2 = $result2->fetch_assoc();
+        $linkid2 = $row2['LinkID'];
+    }
+
+    if ($linkid1 && $linkid2) {
+        if ($linkid1 == $linkid2) {
+            echo "ทั้งสองหนังถูกลิงก์แล้วในกลุ่มเดียวกัน (LinkID: $linkid1)";
+        } else {
+            echo "ทั้งสองหนังถูกลิงก์คนละกลุ่ม (LinkID: $linkid1 กับ $linkid2). ควร merge หรือแจ้งเตือนผู้ดูแล.";
+        }
+    } elseif ($linkid1 || $linkid2) {
+        // มีหนังหนึ่งเรื่องมี link แล้ว → ใช้ link เดิมลิงก์อีกเรื่อง
+        $link_to_use = $linkid1 ?? $linkid2;
+        $movie_to_link = $linkid1 ? $omovie_id : $movie_id;
+
+        $stmt = $conn->prepare("INSERT INTO link (LinkID, MovieID, Priority) VALUES (?, ?, ?)");
+        $stmt->bind_param("iii", $link_to_use, $movie_to_link, $priority);
         $stmt->execute();
+
+        echo "ลิงก์หนังที่เหลือเข้ากลุ่ม LinkID: $link_to_use เรียบร้อยแล้ว";
     } else {
-        // หากยังไม่มีข้อมูลในตาราง link ให้เพิ่มข้อมูลใหม่
-        $sql = "INSERT INTO link (MovieID, Priority) VALUES (?, ?)";
-        $stmt = $conn->prepare($sql);
+        // ทั้งสองยังไม่มี LinkID → สร้างใหม่
+        $stmt = $conn->prepare("INSERT INTO link (MovieID, Priority) VALUES (?, ?)");
         $stmt->bind_param("ii", $movie_id, $priority);
         $stmt->execute();
+        $new_linkid = $conn->insert_id;
 
-        echo "Movie linked successfully.";
+        // อัปเดตให้ row แรกมี LinkID = ตัวเอง
+        $stmt_up = $conn->prepare("UPDATE link SET LinkID = ? WHERE MovieID = ?");
+        $stmt_up->bind_param("ii", $new_linkid, $movie_id);
+        $stmt_up->execute();
+
+        $oprioruty = $priority-1;
+        // ลิงก์ omovie_id ด้วย LinkID เดียวกัน
+        $stmt2 = $conn->prepare("INSERT INTO link (LinkID, MovieID, Priority) VALUES (?, ?, ?)");
+        $stmt2->bind_param("iii", $new_linkid, $omovie_id, $oprioruty);
+        $stmt2->execute();
+
+        echo "สร้างกลุ่มใหม่และลิงก์หนังทั้งสองเรียบร้อยแล้ว (LinkID: $new_linkid)";
     }
 }
+
 ?>
 
 
@@ -84,43 +116,41 @@ if (isset($_POST['submit'])) {
                         <label for="link-priority-info" class="label-info">Priority</label>
                         <div class="movie-priority-link">
                             <input type="number" name="priority" class="form-add-info" required />
+                            </div>
                         </div>
                     </div>
-<!--                     
-                    <div class="info-link-name">
-                        <label for="link-ename-info" class="label-info">Linked Movie</label>
-                        <div class="movie-bname-link">
-                            <input type="text" name="bname" class="form-add-info" required />
-                        </div>
-                    </div> -->
+                    <!-- <div class="search-linked-movie">
+                        <h1>Link Movie Name</h1>
+                    </div> -->                    
+                </div> 
+                    </div>
+                    <div class="submit-btn">
+                        <button type="submit" name="submit">Link Movie</button>
+                    </div>
+                    
                 </div>
-                
-                <div class="movie-linked">
-                    <table id="table">
+                <div class="table-link-movie">
+                    <table>
                         <?php
-                        $sql = "SELECT MovieID, Name FROM movie WHERE MovieID != ?";
-                        $stmt = $conn->prepare($sql);
-                        $stmt->bind_param("i", $movie_id);
-                        $stmt->execute();
-                        $result = $stmt->get_result();
+                            $sql = "SELECT MovieID, Name FROM movie WHERE MovieID != ?";
+                            $stmt = $conn->prepare($sql);
+                            $stmt->bind_param("i", $movie_id);
+                            $stmt->execute();
+                            $result = $stmt->get_result();
 
-                        if ($result->num_rows > 0) {
-                            while ($row = $result->fetch_assoc()) {
-                                echo "<tr>";
-                                echo "<td><input type='radio' name='movieID' value='" . $row['MovieID'] . "' required></td>";
-                                echo "<td>" . $row["Name"] . "</td>";
-                                echo "</tr>";
+                            if ($result->num_rows > 0) {
+                                while ($row = $result->fetch_assoc()) {
+                                    echo "<tr>";
+                                    echo "<td><input type='radio' name='OmovieID' value='" . $row['MovieID'] . "' required></td>";
+                                    echo "<td>" . $row["Name"] . "</td>";
+                                    echo "</tr>";
+                                }
+                            } else {
+                                echo "<tr><td colspan='2'>No results found</td></tr>";
                             }
-                        } else {
-                            echo "<tr><td colspan='2'>No results found</td></tr>";
-                        }
                         ?>
                     </table>
-                </div>
-
-                <div class="submit-btn">
-                    <button type="submit" name="submit">Link Movie</button>
-                </div>
+                </div>     
             </form>
         </div>
     </main>
