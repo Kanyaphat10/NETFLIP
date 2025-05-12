@@ -8,18 +8,22 @@ if (!isset($_SESSION['order'])) {
 
 if (isset($_GET['filter'])) {
     $_SESSION['order'] = ($_SESSION['order'] == 'ASC') ? 'DESC' : 'ASC';
-}
+    $filter_column = $_GET['filter'];  // เปลี่ยนจาก $_POST เป็น $_GET
 
+    // สร้างคำสั่ง SQL ตามคอลัมน์ที่ผู้ใช้เลือกกรอง
+}
 // $firstname_filter = isset($_GET['firstname']) ? $_GET['firstname'] : '';
 // $middlename_filter = isset($_GET['middlename']) ? $_GET['middlename'] : '';
 // $lastname_filter = isset($_GET['lastname']) ? $_GET['lastname'] : '';
 // $gender_filter = isset($_GET['gender']) ? $_GET['gender'] : '';
 // $studio_filter = isset($_GET['studio']) ? $_GET['studio'] : '';
 
-$sql = "SELECT person.PersonID, Firstname, Middlename, Lastname, Birthdate, Gender, studio.Name 
-        FROM person 
-        LEFT JOIN studio ON person.StudioID = studio.StudioID 
-        WHERE 1=1";
+$sql = "SELECT person.PersonID, Firstname, Middlename, Lastname, Birthdate, list.Description AS Gender, studio.Name
+FROM person 
+LEFT JOIN studio ON person.StudioID = studio.StudioID  
+JOIN list ON person.Gender = list.ListID
+WHERE list.ListID LIKE 'Gen%'";
+
 
 // if ($firstname_filter != '') {
 //     $sql .= " AND Firstname LIKE '%$firstname_filter%'";
@@ -37,10 +41,33 @@ $sql = "SELECT person.PersonID, Firstname, Middlename, Lastname, Birthdate, Gend
 //     $sql .= " AND studio.Name LIKE '%$studio_filter%'";
 // }
 
-if ($_SESSION['order'] == 'ASC') {
-    $sql .= " ORDER BY studio.Name ASC";
-} else {
-    $sql .= " ORDER BY studio.Name DESC";
+
+if (isset($filter_column)) {  // ตรวจสอบว่า $filter_column ถูกกำหนดหรือยัง
+    if ($_SESSION['order'] == 'ASC') {
+        if ($filter_column == 'Firstname') {
+            $sql .= " ORDER BY person.Firstname ASC";
+        } elseif ($filter_column == 'Middlename') {
+            $sql .= " ORDER BY person.Middlename ASC";
+        } elseif ($filter_column == 'Lastname') {
+            $sql .= " ORDER BY person.Lastname ASC";
+        } elseif ($filter_column == 'Gender') {
+            $sql .= " ORDER BY person.Gender ASC";
+        } elseif ($filter_column == 'studio') {
+            $sql .= " ORDER BY studio.Name ASC";
+        }
+    } else {
+        if ($filter_column == 'Firstname') {
+            $sql .= " ORDER BY person.Firstname DESC";
+        } elseif ($filter_column == 'Middlename') {
+            $sql .= " ORDER BY person.Middlename DESC";
+        } elseif ($filter_column == 'Lastname') {
+            $sql .= " ORDER BY person.Lastname DESC";
+        } elseif ($filter_column == 'Gender') {
+            $sql .= " ORDER BY person.Gender DESC";
+        } elseif ($filter_column == 'studio') {
+            $sql .= " ORDER BY studio.Name DESC";
+        }
+    }
 }
 
 $result = mysqli_query($conn, $sql);
@@ -70,32 +97,32 @@ $result = mysqli_query($conn, $sql);
                     <table>
                         <tr>
                             <th>Firstname
-                                <button type="submit" name="filter">
+                                <button type="submit" name="filter" value="Firstname">
                                     <img src="icon/mdi_filter-outline.png" alt="filter-icon">
                                 </button>
                                 <!-- <input type="text" name="firstname" value="<?php echo $firstname_filter; ?>" placeholder="Filter Firstname"> -->
                             </th>
                             <th>Middlename
-                                <button type="submit" name="filter">
+                                <button type="submit" name="filter" value="Middlename">
                                     <img src="icon/mdi_filter-outline.png" alt="filter-icon">
                                 </button>
                                 <!-- <input type="text" name="middlename" value="<?php echo $middlename_filter; ?>" placeholder="Filter Middlename"> -->
                             </th>
                             <th>Lastname
-                                <button type="submit" name="filter">
+                                <button type="submit" name="filter" value="Lastname">
                                     <img src="icon/mdi_filter-outline.png" alt="filter-icon">
                                 </button>
                                 <!-- <input type="text" name="lastname" value="<?php echo $lastname_filter; ?>" placeholder="Filter Lastname"> -->
                             </th>
                             <th>Birthdate</th>
                             <th>Gender
-                                <button type="submit" name="filter">
+                                <button type="submit" name="filter" value="Gender">
                                     <img src="icon/mdi_filter-outline.png" alt="filter-icon">
                                 </button>
                                 <!-- <input type="text" name="gender" value="<?php echo $gender_filter; ?>" placeholder="Filter Gender"> -->
                             </th>
                             <th>Studio
-                                <button type="submit" name="filter">
+                                <button type="submit" name="filter" value="studio">
                                     <img src="icon/mdi_filter-outline.png" alt="filter-icon">
                                 </button>
                                 <!-- <input type="text" name="studio" value="<?php echo $studio_filter; ?>" placeholder="Filter Studio"> -->
@@ -112,7 +139,7 @@ $result = mysqli_query($conn, $sql);
                                 echo "<td>" . $row["Birthdate"] . "</td>";
                                 echo "<td>" . $row["Gender"] . "</td>";
                                 echo "<td>" . $row["Name"] . "</td>";
-                                echo "<td class='layout-edit-btn'><a class='btn-edit' href='edit_studio.php?id=" . $row["PersonID"] . "'>Edit</a></td>";
+                                echo "<td class='layout-edit-btn'><a class='btn-edit' href='edit_person.php?id=" . $row["PersonID"] . "'>Edit</a></td>";
                                 echo "</tr>";
                             }
                         } else {

@@ -103,33 +103,36 @@ if (isset($_POST['submit'])) {
     <?php include('topbar.html'); ?>
     <main>
         <h1>Link Movie</h1>
-        <div class="desktop-link-movie">
-            <form action="" method="POST">
-                <div class="link-info">
-                    <div class="info-link-name">
-                        <label for="link-name-info" class="label-info">Movie Name</label>
-                        <div class="movie-name-link">
-                            <input type="text" name="name" class="form-add-info" value="<?php echo htmlspecialchars($movie_name); ?>" readonly />
+        <div class="link-main">
+            <div class="desktop-link-movie">
+                <form  method="POST"> <!-- กำหนด action ในฟอร์ม -->
+                    <div class="link-info">
+                        <div class="info-link-name">
+                            <label for="link-name-info" class="label-info">Movie Name</label>
+                            <div class="movie-name-link">
+                                <input type="text" name="name" class="form-add-info" value="<?php echo htmlspecialchars($movie_name); ?>" readonly />
+                            </div>
                         </div>
-                    </div>
-                    <div class="info-link-priority">
-                        <label for="link-priority-info" class="label-info">Priority</label>
-                        <div class="movie-priority-link">
-                            <input type="number" name="priority" class="form-add-info" required />
+                        <div class="info-link-priority">
+                            <label for="link-priority-info" class="label-info">Priority</label>
+                            <div class="movie-priority-link">
+                                <input type="number" name="priority" class="form-add-info" required />
                             </div>
                         </div>
                     </div>
-                    <!-- <div class="search-linked-movie">
-                        <h1>Link Movie Name</h1>
-                    </div> -->                    
-                </div> 
-                    </div>
-                    <div class="submit-btn">
-                        <button type="submit" name="submit">Link Movie</button>
-                    </div>
+
                     
-                </div>
+                </form>
+                <div class="submit-btn">
+                        <button type="submit" name="submit" class="btn-add">Link Movie</button>
+                    </div>
+            </div>
+            <div class="layout-table">
+                <div class="movie-linked">
+                        <h1>Linked Movie Name</h1>
+                    </div>
                 <div class="table-link-movie">
+                    
                     <table>
                         <?php
                             $sql = "SELECT MovieID, Name FROM movie WHERE MovieID != ?";
@@ -140,19 +143,21 @@ if (isset($_POST['submit'])) {
 
                             if ($result->num_rows > 0) {
                                 while ($row = $result->fetch_assoc()) {
-                                    echo "<tr>";
-                                    echo "<td><input type='radio' name='OmovieID' value='" . $row['MovieID'] . "' required></td>";
-                                    echo "<td>" . $row["Name"] . "</td>";
-                                    echo "</tr>";
+                                    echo "<div class='deco-row'>
+                                    <input type='radio' name='OmovieID' value='" . $row['MovieID'] . "' required> " . $row["Name"] . "</div>";
                                 }
                             } else {
                                 echo "<tr><td colspan='2'>No results found</td></tr>";
                             }
                         ?>
                     </table>
-                </div>     
-            </form>
+                </div>
+            </div>
+            
         </div>
-    </main>
+    
+    
+</main>
+
 </body>
 </html>

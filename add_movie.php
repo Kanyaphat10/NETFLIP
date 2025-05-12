@@ -44,9 +44,11 @@ if (isset($_POST['submit'])) {
         }
     }
 
-    if (isset($_POST['genre']) && isset($_POST['actor'])) {
+    if (isset($_POST['genre']) && isset($_POST['actor']) && isset($_POST['director'])) {
         $genres = $_POST['genre'];
-        $directors = $_POST['actor'];
+        $actor = $_POST['actor'];
+        $director = $_POST['director'];
+
 
         // Insert genres into the movie_genre table
         foreach ($genres as $genre) {
@@ -55,36 +57,32 @@ if (isset($_POST['submit'])) {
             $stmt3->execute();
         }
 
-        // Loop through each actor (director or other roles)
-        foreach ($directors as $person_id) {
-            // Prepare query to get the RoleID for the actor
-            $stmt_role = $conn->prepare("SELECT mp.RoleID FROM movie_person mp JOIN person p ON mp.PersonID = p.PersonID WHERE p.PersonID = ?");
-            $stmt_role->bind_param("i", $person_id);
-            $stmt_role->execute();
-            $result_role = $stmt_role->get_result();
-            $role_data = $result_role->fetch_assoc();
+        // Loop through each actor
+        foreach ($actor as $person_id) {
+            // Assign RoleID for actor
+            $role_id = 'Rol02'; // Actor RoleID
 
-            // Check if a valid RoleID is returned
-            if ($role_data) {
-                $role_id = $role_data['RoleID'];
-
-                // Insert person with correct RoleID into movie_person table
-                $stmt4 = $conn->prepare("INSERT INTO movie_person (MovieID, PersonID, RoleID) VALUES (?, ?, ?)");
-                $stmt4->bind_param("iis", $movie_id, $person_id, $role_id);
-                $stmt4->execute();
-            } else {
-                // Handle the case where no RoleID is found for this person
-                echo "No role found for person with PersonID: $person_id";
-            }
+            // Insert actor with RoleID into movie_person table
+            $stmt4 = $conn->prepare("INSERT INTO movie_person (MovieID, PersonID, RoleID) VALUES (?, ?, ?)");
+            $stmt4->bind_param("iis", $movie_id, $person_id, $role_id);
+            $stmt4->execute();
         }
 
-       
+        foreach ($director as $person_id) {
+            $role_id = 'Rol01'; // Director RoleID
+            $stmt5 = $conn->prepare("INSERT INTO movie_person (MovieID, PersonID, RoleID) VALUES (?, ?, ?)");
+            $stmt5->bind_param("iis", $movie_id, $person_id, $role_id);
+            $stmt5->execute();
+        }
+        
+        
+
     }
 
     $_SESSION['movie_id'] = $movie_id;
     echo "<script>
             if (confirm('ต้องการเชื่อมภาคต่อไหม?')) {
-                window.location.href = 'link_movie.php'; // If OK
+                window.location.href = 'link.php'; // If OK
             } else {
                 window.location.href = 'about_movie.php'; // If Cancel
             }
@@ -198,6 +196,21 @@ if (isset($_POST['submit'])) {
                             </select>
                         </div>
                     </div>
+
+                    <!-- Director -->
+                <div class="director-add">
+                    <label for="director-name-info" class="label-info">Director</label>
+                    <div class="director-name-info">
+                        <?php
+                            $country_result = mysqli_query($conn, "SELECT PersonID, Firstname, Middlename, Lastname FROM person");
+                            while ($ct = mysqli_fetch_array($country_result)) {
+                                echo "<div class='deco-row'>
+                                        <input type='checkbox' name='director[]' value='" . $ct['PersonID'] . "'>" . $ct['Firstname'] . " " . $ct['Middlename'] . " " . $ct['Lastname'] . "
+                                    </div>";
+                            }
+                        ?>
+                    </div>
+                </div>
 
                     <!-- Country -->
                     <div class="country-add">

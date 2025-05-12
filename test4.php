@@ -1,320 +1,94 @@
 <?php
-include('config.php');
-session_start();
 
-if (isset($_POST['submit'])) {
-    $name = $_POST['movie_name'];
-    $rate_age = $_POST['rate-age'];
-    $rate = 0;  // ค่าเริ่มต้น
-    $studio = $_POST['studio'];
-    $type = $_POST['type'];
-    $country = $_POST['country'];
-    $description = $_POST['description'];
-    $p_year = $_POST['production-year'];
-    $e_date = $_POST['expire-date'];
+$sql = "
+SELECT
+    p.Name_of_package,
+    SUM(CASE 
+            WHEN s.CreateDate >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH) THEN p.Cost 
+            ELSE 0
+        END) AS Sum_of_price_last_month,
+    SUM(CASE 
+            WHEN s.CreateDate < DATE_SUB(CURDATE(), INTERVAL 1 MONTH) THEN p.Cost
+            ELSE 0
+        END) AS Sum_of_price_before_last_month
+FROM Subscript s
+LEFT JOIN Package p ON s.Name_of_package = p.Name_of_package
+GROUP BY p.Name_of_package;
+";
 
-    $stmt = $conn->prepare("INSERT INTO movie (Name, RateAge, Rate, StudioID, Type, Country, Description, Production_year, ExpireDate) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-    $stmt->bind_param("ssdisssis", $name, $rate_age, $rate, $studio, $type, $country, $description, $p_year, $e_date);
-    $stmt->execute();
-    $movie_id = $stmt->insert_id;
+$result = $conn->query($sql);
 
-    if (!empty($_POST['ep_name'])) {
-        foreach ($_POST['ep_name'] as $key => $ep_name) {
-            $ep = $_POST['ep'][$key];
-            $ep_description = $_POST['ep_description'][$key];
+$labels = [];
+$last_month_data = [];
+$before_last_month_data = [];
 
-            if (isset($_FILES['media']['name'][$key]) && isset($_FILES['cover']['name'][$key])) {
-                $media_name = $_FILES['media']['name'][$key];
-                $media_tmp = $_FILES['media']['tmp_name'][$key];
-                $cover_name = $_FILES['cover']['name'][$key];
-                $cover_tmp = $_FILES['cover']['tmp_name'][$key];
-
-                move_uploaded_file($media_tmp, "uploads/media/" . $media_name);
-                move_uploaded_file($cover_tmp, "uploads/cover/" . $cover_name);
-            } else {
-                continue;
-            }
-
-            $time = $_POST['time'][$key];
-            $adding_date = $_POST['adding_date'][$key];
-
-            $stmt2 = $conn->prepare("INSERT INTO episode (ep, Ep_name, Description, Media, Cover, Time, Adding_Date, MovieID) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-            $stmt2->bind_param("issssssi", $ep, $ep_name, $ep_description, $media_name, $cover_name, $time, $adding_date, $movie_id);
-            $stmt2->execute();
-        }
+if ($result->num_rows > 0) {
+    while ($row = $result->fetch_assoc()) {
+        $labels[] = $row['Name_of_package'];
+        $last_month_data[] = (int)$row['Sum_of_price_last_month'];
+        $before_last_month_data[] = (int)$row['Sum_of_price_before_last_month'];
     }
-
-    if (isset($_POST['genre']) && isset($_POST['actor'])) {
-        $genres = $_POST['genre'];
-        $directors = $_POST['actor'];
-
-        // Insert genres into the movie_genre table
-        foreach ($genres as $genre) {
-            $stmt3 = $conn->prepare("INSERT INTO movie_genre (MovieID, Genre) VALUES (?, ?)");
-            $stmt3->bind_param("is", $movie_id, $genre);
-            $stmt3->execute();
-        }
-
-        // Loop through each actor (director or other roles)
-        foreach ($directors as $person_id) {
-            // Prepare query to get the RoleID for the actor
-            $stmt_role = $conn->prepare("SELECT mp.RoleID FROM movie_person mp JOIN person p ON mp.PersonID = p.PersonID WHERE p.PersonID = ?");
-            $stmt_role->bind_param("i", $person_id);
-            $stmt_role->execute();
-            $result_role = $stmt_role->get_result();
-            $role_data = $result_role->fetch_assoc();
-
-            // Check if a valid RoleID is returned
-            if ($role_data) {
-                $role_id = $role_data['RoleID'];
-
-                // Insert person with correct RoleID into movie_person table
-                $stmt4 = $conn->prepare("INSERT INTO movie_person (MovieID, PersonID, RoleID) VALUES (?, ?, ?)");
-                $stmt4->bind_param("iis", $movie_id, $person_id, $role_id);
-                $stmt4->execute();
-            } else {
-                // Handle the case where no RoleID is found for this person
-                echo "No role found for person with PersonID: $person_id";
-            }
-        }
-
-        echo "Movie and related data added successfully!";
-    }
-
-
-    echo "Movie and Episodes added successfully!";
-    $stmt->close();
+} else {
+    echo "No data found!";
 }
+
+$conn->close();
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Movie and Episodes</title>
-    <link rel="stylesheet" href="style.css">
-    <script>
-        function addEpisode() {
-            const episodeContainer = document.getElementById("episode-container");
-            const episodeCount = episodeContainer.querySelectorAll(".episode").length;
-
-            const newEpisode = document.createElement("div");
-            newEpisode.classList.add("episode");
-            newEpisode.innerHTML = `
-        <input type="hidden" name="ep[]" value="${episodeCount + 1}">
-
-        <div class="image-episode">
-            <div class="preview-container">
-                <img class="preview-image" src="icon/Ep_ Cover.png" alt="Image Preview" />
-            </div>
-            <input type="file" name="cover[]" accept="image/*" style="display: none;" onchange="previewImage(event)" required>
-            <button type="button" onclick="this.previousElementSibling.click()">Insert cover</button>
-        </div>
-
-
-        <div class="episode-info">
-        <input type="text" name="ep_name[]" placeholder="Episode Name" class="form-add-info-episode" required>
-        <input type="time" id="time" name="time[]" step="1" class="form-add-info-episode" required>
-        
-        
-        <div class="media-add">
-            <input type="file" id="media" name="media[]" class="form-add-info-episode" style="display: none;" onchange="handleFile(event)" required>
-            <button type="button" onclick="document.getElementById('media').click()" class="search-button"><span>Media</span><img src="icon/Folder Icon.png" alt="search-icon">
-            </button>
-        </div>
-
-        <input type="date" name="adding_date[]" class="form-add-info-episode" required>
-        <textarea name="ep_description[]" placeholder="Enter episode description" class="form-add-info-description-episode" required></textarea>
-        <h3 class="ep-num"> ${episodeCount + 1}</h3>
-        </div>
-        
-    `;
-
-            episodeContainer.appendChild(newEpisode);
-        }
-
-        function previewImage(event) {
-            const reader = new FileReader();
-            reader.onload = function() {
-                const imageContainer = event.target.closest('.image-episode');
-                const previewImage = imageContainer.querySelector('.preview-image');
-                if (previewImage) {
-                    previewImage.src = reader.result;
-                }
-            };
-            reader.readAsDataURL(event.target.files[0]);
-        }
-
-        function handleFile(event) {
-            const fileInput = event.target;
-            const fileName = fileInput.files[0]?.name || "Media";
-
-            const button = fileInput.nextElementSibling;
-            const span = button.querySelector('span');
-
-            if (span) {
-                span.textContent = fileName;
-            }
-        }
-    </script>
+    <title>Stacked Bar Chart</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-
-<body class="add-movie">
-    <?php include('sidebar.html'); ?>
-    <?php include('topbar.html'); ?>
-    <main>
-        <h1>Add Movie</h1>
-        <div class="desktop-about-movie-add">
-            <form method="POST" enctype="multipart/form-data">
-                <div class=" add-info">
-                    <!-- Movie Name -->
-                    <div class="name-add">
-                        <label for="movie_name" class="label-info">Name</label>
-                        <div class="movie-name-info">
-                            <input type="text" id="movie_name" name="movie_name" placeholder="Enter movie name" class="form-add-info" required>
-                        </div>
-                    </div>
-
-                    <!-- Studio -->
-                    <div class="studio-add">
-                        <label for="studio" class="label-info">Studio</label>
-                        <div class="movie-studio-name-info">
-                            <select name="studio" id="studio" class="form-add-info" required>
-                                <option value="" disabled selected>Default</option>
-                                <?php
-                                $studio_result = mysqli_query($conn, "SELECT * FROM studio");
-                                while ($s = mysqli_fetch_array($studio_result)) {
-                                    echo '<option value="' . $s['StudioID'] . '">' . $s['Name'] . '</option>';
-                                }
-                                ?>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Country -->
-                    <div class="country-add">
-                        <label for="country" class="label-info">Country</label>
-                        <div class="country-name-info">
-                            <select name="country" id="country" class="form-add-info" required>
-                                <option value="" disabled selected>Default</option>
-                                <?php
-                                $country_result = mysqli_query($conn, "SELECT * FROM list WHERE ListID LIKE 'Cou%'");
-                                while ($ct = mysqli_fetch_array($country_result)) {
-                                    echo '<option value="' . $ct['ListID'] . '">' . $ct['Description'] . '</option>';
-                                }
-                                ?>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Production Year -->
-                    <div class="p-year">
-                        <label for="production-year" class="label-info">Production Year</label>
-                        <div class="production-year-info">
-                            <input type="number" id="production-year" name="production-year" placeholder="Enter production year" class="form-add-info" required>
-                        </div>
-                    </div>
-
-                    <!-- Expire Date -->
-                    <div class="e-date">
-                        <label for="expire-date" class="label-info">Expire Date</label>
-                        <div class="movie-name-info">
-                            <input type="date" id="expire-date" name="expire-date" class="form-add-info" required>
-                        </div>
-                    </div>
-
-                    <!-- Rate Age -->
-                    <div class="rate-age-add">
-                        <label for="rate-age" class="label-info">Rate Age:</label>
-                        <div class="rate-age-info">
-                            <select name="rate-age" id="rate-age" class="form-add-info" required>
-                                <option value="" disabled selected>Default</option>
-                                <?php
-                                $rate_age_result = mysqli_query($conn, "SELECT * FROM list WHERE ListID LIKE 'Age%'");
-                                while ($r = mysqli_fetch_array($rate_age_result)) {
-                                    echo '<option value="' . $r['ListID'] . '">' . $r['Description'] . '</option>';
-                                }
-                                ?>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Type (Movie/Series) -->
-                    <div class="type-add">
-                        <label for="type" class="label-info">Type</label>
-                        <div class="input-type">
-                            <div>
-                                <input type="radio" name="type" value="TyM01" id="movie" required />
-                                <label for="movie" class="label-type">Movie</label>
-                            </div>
-                            <div>
-                                <input type="radio" name="type" value="TyM02" id="series" />
-                                <label for="series" class="label-type">Series</label>
-                            </div>
-                        </div>
-                    </div>
-
-                    <button type="submit" name="submit" class="btn-add">Add Movie</button>
-                </div>
-                <div class="add-movie-2">
-                    <!-- Description -->
-                    <div class="description-add">
-                        <label for="description" class="label-info">Description</label>
-                        <div class="description-info">
-                            <textarea id="description" name="description" placeholder="Enter movie description" class="form-add-info-description" required></textarea>
-                        </div>
-                    </div>
-                    <!-- Episode Information -->
-                    <div class="layout-episode">
-                        <div id="episode-container">
-                            <label class="label-info">Episode</label>
-                            <!-- Episode form will be appended here -->
-                        </div>
-                        <button type="button" onclick="addEpisode()">Add Episode</button>
-                    </div>
-                </div>
-                <div class="add-movie-3">
-                    <!-- Actor -->
-                    <div class="add-movie-actor">
-                        <label class="label-info">Actor</label>
-                        <div class="list-actor">
-                            <?php
-                            $director_result = mysqli_query($conn, "SELECT PersonID, Firstname, Middlename, Lastname FROM person");
-
-
-                            while ($dr = mysqli_fetch_array($director_result)) {
-                                echo "<div class='deco-row'>
-                                        <input type='checkbox' name='actor[]' value='" . $dr['PersonID'] . "'>" . $dr['Firstname'] . " " . $dr['Middlename'] . " " . $dr['Lastname'] . "
-                                        </div>";
+<body>
+    <canvas id="myBarChart" width="400" height="200"></canvas>
+    <script>
+        var ctx = document.getElementById('myBarChart').getContext('2d');
+        var myBarChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: <?php echo json_encode($labels); ?>, // PHP array converted to JS array
+                datasets: [{
+                    label: 'Last Month',
+                    data: <?php echo json_encode($last_month_data); ?>, // Last month data
+                    backgroundColor: '#FF5733',
+                },
+                {
+                    label: 'This Month',
+                    data: <?php echo json_encode($before_last_month_data); ?>, // Data from before last month
+                    backgroundColor: '#FFC300',
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(tooltipItem) {
+                                return tooltipItem.dataset.label + ': $' + tooltipItem.raw;
                             }
-                            ?>
-
-                        </div>
-                    </div>
-                    <!-- Genre -->
-                    <div class="add-movie-genre">
-                        <label class="label-info">Genre</label>
-                        <div class="list-genre">
-                            <?php
-                            $genre_result = mysqli_query($conn, "SELECT list.Description, list.ListID FROM list WHERE listID LIKE 'GeM%'");
-                            while ($genre = mysqli_fetch_array($genre_result)) {
-                                echo "<div class='deco-row'>
-                                        <input type='checkbox' name='genre[]' value='" . $genre['ListID'] . "'>
-                                        " . $genre['Description'] . "
-                                      </div>";
-                            }
-                            ?>
-
-                        </div>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </main>
-
-
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        stacked: true
+                    },
+                    y: {
+                        stacked: true,
+                        ticks: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            }
+        });
+    </script>
 </body>
-
 </html>

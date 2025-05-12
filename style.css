@@ -445,6 +445,104 @@ main .dashboard-report-from-user .topic-report h4{
     color: white;
 }
 
+/* General Table Styles */
+.table-report table {
+    width: 100%;
+    border-collapse: collapse; /* Ensures no spacing between cells */
+    margin: 20px 0;
+    /* background-color: #f9f9f9;  */
+}
+
+.table-report td {
+    padding: 10px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid #ddd; /* Adds a light border between rows */
+}
+
+/* Styling for the icons inside the table */
+.table-report img {
+    width: 24px; /* Standard width for icons */
+    height: 24px; /* Standard height for icons */
+    vertical-align: middle; /* Aligns the icon to the middle of the cell */
+}
+
+/* Styling for movie description */
+.table-report td:nth-child(2) {
+    font-size: 16px;
+    font-weight: bold;
+    color: #333;
+}
+
+/* Styling for the Edit and Delete buttons */
+.table-report a,
+.table-report button {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.table-report a {
+    color: #4CAF50; /* Green color for the "Edited" link */
+    font-weight: bold;
+    text-decoration: none;
+    padding: 5px;
+    transition: color 0.3s;
+}
+
+.table-report a:hover {
+    color: #45a049; /* Darker green on hover */
+}
+
+.table-report button {
+    padding: 5px;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.3s;
+}
+
+.table-report button:hover {
+    opacity: 0.7; /* Slightly fade the button on hover */
+}
+
+/* Styling for the whole table container */
+.table-report {
+    max-width: 800px;
+    margin: 0 auto;
+    border-radius: 8px;
+    overflow-x: hidden;  /* Prevents horizontal overflow */
+    overflow-y: scroll;  
+    scrollbar-width: thin;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Adds a slight shadow around the table */
+    /* background-color: #ffffff; */
+}
+
+
+/* Styling for table rows when hovered */
+.table-report tr:hover {
+    background-color: #f1f1f1; /* Slight background change on hover */
+}
+
+
+
+/* .table-report table{
+    display: flex;
+    flex-direction: column;
+    border-collapse: collapse;
+    gap: 10px;
+}
+
+.table-report tbody{
+    display: flex;
+    gap: 10px;
+}
+
+.table-report tr{
+    background-color: rgba(217, 217, 217, 0.3);
+    margin-bottom: 10px;
+} */
+
 /* subscriptions */
 main .dashboard-subscriptions{
     width: 560px;
@@ -479,7 +577,8 @@ main .dashboard-subscriptions .topic-subscriptions h4{
 main .dashboard-top-10-movies{
     width: 680px;
     height: 280px;
-    padding: 10px;
+    padding: 20px;
+    gap: 10px;
     box-sizing: border-box;
     border-radius: 20px;
     display: flex;
@@ -503,6 +602,45 @@ main .dashboard-top-10-movies img{
 main .dashboard-top-10-movies .topic-top-10-movies h4{
     font-size: 13px;
     color: white;
+}
+
+.table-top-10{
+    width: 100%;
+    /* background-color: #223C63; */
+    border-radius: 5px;
+    /* padding: 25px; */
+    box-sizing: border-box;
+    max-height: 210px;
+    overflow-y: scroll;
+    /* overflow: hidden */
+    scrollbar-width: thin;
+}
+
+.table-top-10 table{
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table-top-10 th{
+    background-color: #223C63;
+    border: 1px solid white;
+    text-align: center;
+}
+
+.table-top-10 .record-top-10{
+    border: 1px solid white;
+    text-align: left;
+    padding: 8px;
+    color: white;
+    background-color: #97A3B6;
+}
+
+.record-top-10-number {
+    text-align: center;
+    border: 1px solid white;
+    padding: 8px;
+    color: white;
+    background-color: #97A3B6;
 }
 
 /*age range*/
@@ -533,6 +671,16 @@ main .dashboard-age-range img{
 main .dashboard-age-range .topic-age-range h4{
     font-size: 13px;
     color: white;
+}
+
+.layout-pie{
+    display: flex;
+    width: 400px;
+    justify-content: center;
+}
+
+.pie-text{
+    text-align: center;
 }
 
 /*ABOUT MOVIE*/
@@ -578,11 +726,53 @@ main .desktop-about-movie .btn-about-movie a{
 }
 
 main .table-about-movie{
-    width: 1135px;
-    height: 570px;
+    width: 100%;
     background-color: #22293A;
     border-radius: 20px;
+    padding: 25px;
+    box-sizing: border-box;
+    max-height: 570px;
+    overflow-y: auto;
+}
 
+main .table-about-movie table{
+    width: 100%;
+    border-collapse: collapse;
+}
+
+main .table-about-movie th{
+    background-color: #223C63;
+    text-align: center;
+}
+
+main .table-about-movie button{
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+main .table-about-movie img{
+    width: 15px;
+    height: 15px;
+    border-radius: 15px;
+    background-color: #FC8A55;
+}
+
+main .table-about-movie td, th{
+    border: 1px solid #B9B9B9;
+    text-align: left;
+    padding: 8px;
+    color: white;
+}
+
+main .desktop-about-movie .label-info{
+    color: #FC8A55;
+    font-size: 16px;
+}
+
+main .desktop-about-movie input {
+    padding: 10px;
+    box-sizing: border-box;
 }
 
 /*add movie*/
@@ -719,6 +909,7 @@ main .desktop-about-movie-add .add-info input{
     box-sizing: border-box;
     width: 100%; 
     overflow-y: scroll;
+    scrollbar-width: thin;
 }
 
 .layout-episode button {
@@ -780,6 +971,7 @@ main .desktop-about-movie-add .add-info input{
     height: 350px;
     box-sizing: border-box;
     overflow-y: scroll;
+    scrollbar-width: thin;
     /* background-color: #22293A; */
     gap: 15px;
 }
@@ -887,9 +1079,10 @@ main .desktop-about-movie-add .add-info input{
 .add-movie-genre .list-actor{
 
     overflow-y: scroll;
+    scrollbar-width: thin;
 }
 
-.list-genre, .list-actor {
+.list-genre, .list-actor{
     height: 225px;
     padding: 10px;
     background-color: #888B95;
@@ -898,6 +1091,7 @@ main .desktop-about-movie-add .add-info input{
     box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
     max-height: 250px;
     overflow-y: scroll;
+    scrollbar-width: thin;
 }
 
 .deco-row {
@@ -1048,7 +1242,40 @@ main .desktop-add-person input {
 .btn-edit:hover{
     background-color: #2e56cc;
 }
+/*add person*/
+main .desktop-add-person .layout-add-person{
+    display: flex;
+    gap: 40px;
+}
 
+main .bottom{
+    padding: 10px;
+    background-color:rgba(255, 255, 255, 0.46);
+    border-radius: 10px;
+    border: 1px solid #D9D9D9;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    max-height: 485px;
+    width: 650px;
+    overflow-y: scroll;
+    scrollbar-width: thin;
+
+}
+main .add-person-info{
+    gap: 20px;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    box-sizing: border-box;
+    background-color: #22293A;
+    border-radius: 20px;
+    max-height: 435px;
+}
+
+.search-studio{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
 /*MANAGE STUDIO*/
 main .desktop-manage-studio{
     /* width: 100%;
@@ -1424,30 +1651,28 @@ main .desktop-other-report .temp{
 }
 
 /*link movie*/
-main .desktop-link-movie{
-     display: flex;
-    flex-direction: row; 
+.link-main{
+    display: flex;
     gap: 30px;
 }
 
-main .desktop-link-movie form{
-    width: 245px;
+main .desktop-link-movie{
+    display: flex;
+    flex-direction: column; 
+    align-items: center;
+    gap: 30px;
 }
 /*
+main .desktop-link-movie form{
+    width: 245px;
+} */
+
 main .desktop-link-movie .label-info{
     color: #FC8A55;
     font-size: 16px;
 }
 
 main .desktop-link-movie .link-info{
-    display: flex;
-    flex-direction: column;
-    width: 345px;
-    height: 220px;
-     align-items: center; 
-}
-
-main .desktop-link-movie .fill-info-link{
     display: flex;
     flex-direction: column;
     background-color: #22293A;
@@ -1461,20 +1686,50 @@ main .desktop-link-movie .fill-info-link{
 
 .movie-linked h1{
     color: #FC8A55;
+    margin: 0;
 }
 
-main .desktop-link-movie .movie-linked{
+/* main .desktop-link-movie .movie-linked{
     display: flex;
     flex-direction: column;
+} */
+main .layout-table{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
-main .desktop-link-movie .table-link-movie{
-    display: flex;
+main .table-link-movie{
+    /* display: flex;
     flex-direction: column;
     width: 300px;
     height: 200px;
     overflow-y: scroll;
     background-color: rgba(255, 255, 255, 0.46);
     border: 1px solid #D9D9D9;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25); */
+    /* height: 2400px; */
+    padding: 10px;
+    background-color:rgba(255, 255, 255, 0.46);
+    border-radius: 10px;
+    border: 1px solid #D9D9D9;
     box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
-} */
+    max-height: 485px;
+    width: 650px;
+    overflow-y: scroll;
+    scrollbar-width: thin;
+} 
+.table-link-movie table{
+    border-collapse: collapse;
+}
+.table-link-movie tr{
+    background-color: #E6E6E6;
+    /* border-collapse: collapse; */
+}
+
+.table-link-movie td{
+    /* border: 1px solid #B9B9B9; */
+    /* text-align: left; */
+    padding: 8px;
+    color: white;
+}
