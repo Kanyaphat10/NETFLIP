@@ -4,75 +4,96 @@
         <title>Display Selected HTML Table TR Values In Input Text</title>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        
-        <style>
-            table tr:not(:first-child){
-                cursor: pointer;transition: all .25s ease-in-out;
-            }
-            table tr:not(:first-child):hover{background-color: #ddd;}
-        </style>
+        <!-- <link rel="stylesheet" href="style.css"> -->
+         <style>
+            /* สไตล์สำหรับ div ของฟอร์ม */
+.add-movie-director {
+    margin: 20px 0;
+    padding: 10px;
+    background-color: #f4f4f4;
+    border-radius: 5px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* สไตล์สำหรับ label ของ Director */
+.label-info {
+    font-size: 16px;
+    font-weight: bold;
+    color: #333;
+    display: block;
+    margin-bottom: 8px;
+}
+
+/* สไตล์สำหรับกล่อง select */
+.list-director {
+    position: relative;
+}
+
+.form-add-info {
+    width: 100%;
+    padding: 8px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #fff;
+    color: #333;
+    box-sizing: border-box;
+    outline: none;
+}
+
+/* เพิ่มสีพื้นหลังเมื่อมีการ hover บน select */
+.form-add-info:hover {
+    border-color: #007BFF;
+}
+
+/* เพิ่มสีพื้นหลังเมื่อเลือก */
+.form-add-info:focus {
+    border-color: #0056b3;
+    background-color: #e6f7ff;
+}
+
+/* จัดการให้เลือกหลายๆ ตัวเลือกได้ดีขึ้น */
+.form-add-info[multiple] {
+    height: 150px; /* กำหนดความสูงของ dropdown */
+    resize: vertical; /* ให้สามารถปรับขนาดได้ */
+}
+
+/* สไตล์สำหรับตัวเลือกใน select */
+.form-add-info option {
+    padding: 5px;
+    font-size: 14px;
+}
+
+/* สไตล์สำหรับตัวเลือกที่ถูกเลือก */
+.form-add-info option:checked {
+    background-color: #007BFF;
+    color: #fff;
+}
+
+.form-add-info[multiple] {
+    height: 150px; /* เพิ่มความสูง */
+    resize: vertical; /* ให้ปรับขนาดได้ */
+}
+         </style>
         
     </head>
     <body>
-       
-        First Name:<input type="text" name="fname" id="fname"><br><br>
-        Last Name:<input type="text" name="lname" id="lname"><br><br>
-        Age:<input type="text" name="age" id="age"><br><br>
-        
-        <table id="table" border="1">
-            <tr>
-                <th>First Name</th>
-                <th>Last Name</th>
-                <th>Age</th>
-            </tr>
-            
-            <tr>
-                <td>FN1</td>
-                <td>LN1</td>
-                <td>10</td>
-            </tr>
-            
-            <tr>
-                <td>FN2</td>
-                <td>LN2</td>
-                <td>20</td>
-            </tr>
-            
-            <tr>
-                <td>FN3</td>
-                <td>LN3</td>
-                <td>30</td>
-            </tr>
-            
-            <tr>
-                <td>FN4</td>
-                <td>LN4</td>
-                <td>40</td>
-            </tr>
-            
-            <tr>
-                <td>FN5</td>
-                <td>LN5</td>
-                <td>50</td>
-            </tr>
-        </table>
-        
-        <script>
-    
-                var table = document.getElementById('table');
+        <div class="add-movie-director">
+            <label class="label-info">Director</label>
+            <div class="list-director">
+                <select id="director" name="director[]" class="form-add-info" required multiple>
+                    <option value="" disabled selected>Default</option>
+                    <?php
+                        $country_result = mysqli_query($conn, "SELECT PersonID, Firstname, Middlename, Lastname FROM person");
+                        while ($ct = mysqli_fetch_array($country_result)) {
+                            echo "<option value='" . $ct['PersonID'] . "'>" . $ct['Firstname'] . " " . $ct['Middlename'] . " " . $ct['Lastname'] . "</option>";
+                        }
+                    ?>
+                </select>
                 
-                for(var i = 1; i < table.rows.length; i++)
-                {
-                    table.rows[i].onclick = function()
-                    {
-                         //rIndex = this.rowIndex;
-                         document.getElementById("fname").value = this.cells[0].innerHTML;
-                         document.getElementById("lname").value = this.cells[1].innerHTML;
-                         document.getElementById("age").value = this.cells[2].innerHTML;
-                    };
-                }
-    
-         </script>
+            </div>
+        </div>
+        
         
     </body>
 </html>

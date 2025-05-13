@@ -20,14 +20,15 @@
         <main>
             <h1>Dashboard</h1>
             <div class="desktop-dashboard">
-                <?php include('top_catagory.php'); ?>
+                <?php include('top_category.php'); ?>
                 <div class="dashboard-report-from-user">
                     <div class="topic-report">
                         <img src="icon/dashboard/Report Icon.png" alt="Report icon">
                         <h4>Report from User</h4>
                     </div>
                     <div class="table-report">
-                        <table>
+                        <?php include('report_from_user.php');?>
+                        <!-- <table>
                             <tr>
                                 <td><img src="icon/Customer.png" alt="customer icon"></td>
                                 <td>Good Movie</td>
@@ -57,8 +58,8 @@
                                 <td>Good Movie</td>
                                 <td><a href="">Edited</a></td>
                                 <td><button><img src="icon/delete.png" alt="delete icon"></button></td>
-                            </tr>
-                        </table>
+                            </tr> 
+                        </table> -->
                     </div>
                 </div>
                 <div class="dashboard-subscriptions">

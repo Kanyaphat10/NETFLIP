@@ -301,27 +301,28 @@ if (isset($_GET["id"])) {
                     <div class="add-movie-director">
                         <label class="label-info">Director</label>
                         <div class="list-director">
-                            <?php
-                                // Get all persons (directors) for the movie
-                                $all_persons_result = mysqli_query($conn, "SELECT PersonID, Firstname, Middlename, Lastname FROM person");
-                                
-                                // Get selected directors for the movie
-                                $selected_result = mysqli_query($conn, "SELECT PersonID FROM movie_person WHERE MovieID = '$movie_id' AND RoleID = 'Rol01'");
-                                $selected_ids = [];
-                                while ($row = mysqli_fetch_assoc($selected_result)) {
-                                    $selected_ids[] = $row['PersonID'];
-                                }
+                            <select id="director" name="director[]" class="form-add-info" required>
+                                <option value="" disabled selected>Default</option>
+                                <?php
+                                    // Get all persons (directors) for the movie
+                                    $all_persons_result = mysqli_query($conn, "SELECT PersonID, Firstname, Middlename, Lastname FROM person");
+                                    
+                                    // Get selected directors for the movie
+                                    $selected_result = mysqli_query($conn, "SELECT PersonID FROM movie_person WHERE MovieID = '$movie_id' AND RoleID = 'Rol01'");
+                                    $selected_ids = [];
+                                    while ($row = mysqli_fetch_assoc($selected_result)) {
+                                        $selected_ids[] = $row['PersonID'];
+                                    }
 
-                                // Display directors
-                                while ($person = mysqli_fetch_assoc($all_persons_result)) {
-                                    $checked = in_array($person['PersonID'], $selected_ids) ? "checked" : "";
-                                    $full_name = htmlspecialchars($person['Firstname'] . " " . $person['Middlename'] . " " . $person['Lastname']);
-                                    echo "<div class='deco-row'>
-                                            <input type='checkbox' name='director[]' value='" . htmlspecialchars($person['PersonID']) . "' $checked> " . 
-                                            $full_name . "
-                                        </div>";
-                                }
-                            ?>
+                                    // Display directors as select options
+                                    while ($person = mysqli_fetch_assoc($all_persons_result)) {
+                                        $selected = in_array($person['PersonID'], $selected_ids) ? "selected" : "";
+                                        $full_name = htmlspecialchars($person['Firstname'] . " " . $person['Middlename'] . " " . $person['Lastname']);
+                                        echo "<option value='" . htmlspecialchars($person['PersonID']) . "' $selected>" . $full_name . "</option>";
+                                    }
+                                ?>
+                            </select>
+
                         </div>
                     </div>
 
@@ -413,6 +414,38 @@ if (isset($_GET["id"])) {
                         <div id="episode-container">
                             <label class="label-info">Episode</label>
                             <!-- Episode form will be appended here -->
+                            <div id="add-episode">
+                            <div class="image-episode">
+                                <div id="preview-container">
+                                    <img class="preview-image" src="icon/Ep_ Cover.png" alt="Image Preview" />
+                                </div>
+                                <input type="file" class="cover" name="cover" accept="image/*" style="display: none;" onchange="previewImage(event)">
+                                <button type="button" onclick="this.previousElementSibling.click()">Insert cover</button>
+                            </div>
+                            <div class="episode-info">
+                                <div class="">
+                                    <input type="text" id="episode-name" name="ename[]" placeholder="Enter episode name" class="form-add-info-episode" required />
+                                </div>
+                                <div class="">
+                                    <input type="text" id="duration" name="duration[]" placeholder="Time (hr:min:sec)" pattern="^([0-9]{1,2}):([0-5][0-9]):([0-5][0-9])$" class="form-add-info-episode" required>
+                                </div>  
+                                <div class="media-add">
+                                    <input type="file" id="media" name="media[]" class="form-add-info-episode" style="display: none;" onchange="handleFile(event)">
+                                    <button type="button" onclick="document.getElementById('media').click()" class="search-button">
+                                        Media<img src="icon/Folder Icon.png" alt="search-icon">
+                                    </button>
+                                </div>
+                                <div class="">
+                                    <input type="time" id="adding-time" name="atime[]" class="form-add-info-episode">
+                                </div>
+                                <div class="">
+                                    <textarea name="descriptionE" id="descriptionE[]" class="form-add-info-description-episode"></textarea>
+                                </div>
+                                <div>
+                                    <input type="hidden" name="ep" id="ep[]" class="form-add-info-episode" value="Ep${episodeCount}">
+                                </div>
+                            </div> 
+                        </div>
                         </div>
                         <button type="button" onclick="addEpisode()">Add Episode</button>
                     </div>

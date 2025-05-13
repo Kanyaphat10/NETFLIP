@@ -2,236 +2,167 @@
 include('config.php');
 session_start();
 
-$username = $email = $phone = $firstname = $middlename = $lastname = $rank = $password = "";
+if (isset($_SESSION['movie_id'])) {
+    $movie_id = $_SESSION['movie_id'];
 
-$showForm = false;
+    $sql = "SELECT Name FROM movie WHERE MovieID = ?";
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("i", $movie_id);
+    $stmt->execute();
+    $result = $stmt->get_result();
 
-if (isset($_POST['search'])) {
-    $username = $_POST['username'] ?? '';
-    if (!empty($username)) {
-        $select = "SELECT Firstname, Middlename, Lastname, Password, Email, Phone, list.Description AS Rank FROM admin JOIN list ON admin.Rank = list.ListID WHERE admin.Username = ?";
-        $stmt = mysqli_prepare($conn, $select);
-        mysqli_stmt_bind_param($stmt, "s", $username);
-        mysqli_stmt_execute($stmt);
-        $result = mysqli_stmt_get_result($stmt);
-
-        if (mysqli_num_rows($result) > 0) {
-            $row = mysqli_fetch_assoc($result);
-            $firstname = $row['Firstname'];
-            $middlename = $row['Middlename'];
-            $lastname = $row['Lastname'];
-            $password = $row['Password'];
-            $phone = $row['Phone'];
-            $email = $row['Email'];
-            $rank = $row['Rank'];
-            $showForm = true;
-        } else {
-            echo "<script>alert('User not found');</script>";
-        }
-    }
-}
-
-
-if (isset($_POST['update'])) {
-    $firstname = isset($_POST['firstname']) ? $_POST['firstname'] : '';
-    $middlename = isset($_POST['middlename']) ? $_POST['middlename'] : '';
-    $lastname = isset($_POST['lastname']) ? $_POST['lastname'] : '';
-    $email = isset($_POST['email']) ? $_POST['email'] : '';
-    $phone = isset($_POST['phone']) ? $_POST['phone'] : '';
-    $rank = isset($_POST['rank']) ? $_POST['rank'] : '';
-    $username = $_POST['username']; // Get the username for the WHERE clause
-    
-    $update = "UPDATE `admin` SET 
-                `Firstname` = ?, 
-                `Middlename` = ?, 
-                `Lastname` = ?, 
-                `Email` = ?, 
-                `Phone` = ?, 
-                `Rank` = ? 
-               WHERE `username` = ?";
-    
-    // Prepare the statement
-    $stmt = mysqli_prepare($conn, $update);
-
-    if ($stmt) {
-        // Bind the parameters
-        mysqli_stmt_bind_param($stmt, "sssssss", $firstname, $middlename, $lastname, $email, $phone, $rank, $username);
-        
-        // Execute the statement
-        if (mysqli_stmt_execute($stmt)) {
-            echo "<script>alert('Update successful');</script>";
-        } else {
-            echo "<script>alert('Update failed: " . mysqli_stmt_error($stmt) . "');</script>";
-        }
-
-        // Close the statement
-        mysqli_stmt_close($stmt);
+    if ($result->num_rows > 0) {
+        $row = $result->fetch_assoc();
+        $movie_name = $row['Name'];
     } else {
-        echo "<script>alert('Prepared statement failed: " . mysqli_error($conn) . "');</script>";
+        echo "Movie not found.";
+        exit;
     }
+} else {
+    echo "No movie ID found in session.";
+    exit;
 }
 
+if (isset($_POST['submit'])) {
+    $priority = $_POST['priority'];
+    $omovie_id = $_POST['OmovieID'];
 
+    // ตรวจสอบ LinkID ของทั้ง movie_id และ omovie_id
+    $linkid1 = null;
+    $linkid2 = null;
 
+    $stmt1 = $conn->prepare("SELECT LinkID FROM link WHERE MovieID = ?");
+    $stmt1->bind_param("i", $movie_id);
+    $stmt1->execute();
+    $result1 = $stmt1->get_result();
+    if ($result1->num_rows > 0) {
+        $row1 = $result1->fetch_assoc();
+        $linkid1 = $row1['LinkID'];
+    }
 
+    $stmt2 = $conn->prepare("SELECT LinkID FROM link WHERE MovieID = ?");
+    $stmt2->bind_param("i", $omovie_id);
+    $stmt2->execute();
+    $result2 = $stmt2->get_result();
+    if ($result2->num_rows > 0) {
+        $row2 = $result2->fetch_assoc();
+        $linkid2 = $row2['LinkID'];
+    }
 
-
-if (isset($_POST['delete'])) {
-    // Make sure the 'username' field is set in the form
-    if (isset($_POST['username']) && !empty($_POST['username'])) {
-        $username = $_POST['username'];
-
-        // Prepare the DELETE query
-        $delete = "DELETE FROM admin WHERE username = ?";
-
-        // Prepare statement
-        $stmt = mysqli_prepare($conn, $delete);
-
-        if ($stmt) {
-            // Bind the parameter
-            mysqli_stmt_bind_param($stmt, "s", $username);
-            
-            // Execute the statement
-            $executeResult = mysqli_stmt_execute($stmt);
-
-            // Check for success or failure
-            if ($executeResult) {
-                // Check if any row was affected (deleted)
-                if (mysqli_stmt_affected_rows($stmt) > 0) {
-                    echo "<script>alert('DELETE successful');</script>";
-                } else {
-                    echo "<script>alert('No user found with the username: $username');</script>";
-                }
-            } else {
-                echo "<script>alert('DELETE failed: " . mysqli_stmt_error($stmt) . "');</script>";
-            }
-
-            // Close the statement
-            mysqli_stmt_close($stmt);
+    if ($linkid1 && $linkid2) {
+        if ($linkid1 == $linkid2) {
+            echo "ทั้งสองหนังถูกลิงก์แล้วในกลุ่มเดียวกัน (LinkID: $linkid1)";
         } else {
-            echo "<script>alert('Prepared statement failed: " . mysqli_error($conn) . "');</script>";
+            echo "ทั้งสองหนังถูกลิงก์คนละกลุ่ม (LinkID: $linkid1 กับ $linkid2). ควร merge หรือแจ้งเตือนผู้ดูแล.";
         }
+    } elseif ($linkid1 || $linkid2) {
+        // มีหนังหนึ่งเรื่องมี link แล้ว → ใช้ link เดิมลิงก์อีกเรื่อง
+        $link_to_use = $linkid1 ?? $linkid2;
+        $movie_to_link = $linkid1 ? $omovie_id : $movie_id;
+
+        $stmt = $conn->prepare("INSERT INTO link (LinkID, MovieID, Priority) VALUES (?, ?, ?)");
+        $stmt->bind_param("iii", $link_to_use, $movie_to_link, $priority);
+        $stmt->execute();
+
+        echo "ลิงก์หนังที่เหลือเข้ากลุ่ม LinkID: $link_to_use เรียบร้อยแล้ว";
     } else {
-        echo "<script>alert('Username is required for deletion');</script>";
+        // ทั้งสองยังไม่มี LinkID → สร้างใหม่
+        $stmt = $conn->prepare("INSERT INTO link (MovieID, Priority) VALUES (?, ?)");
+        $stmt->bind_param("ii", $movie_id, $priority);
+        $stmt->execute();
+        $new_linkid = $conn->insert_id;
+
+        // อัปเดตให้ row แรกมี LinkID = ตัวเอง
+        $stmt_up = $conn->prepare("UPDATE link SET LinkID = ? WHERE MovieID = ?");
+        $stmt_up->bind_param("ii", $new_linkid, $movie_id);
+        $stmt_up->execute();
+
+        $oprioruty = $priority-1;
+        // ลิงก์ omovie_id ด้วย LinkID เดียวกัน
+        $stmt2 = $conn->prepare("INSERT INTO link (LinkID, MovieID, Priority) VALUES (?, ?, ?)");
+        $stmt2->bind_param("iii", $new_linkid, $omovie_id, $oprioruty);
+        $stmt2->execute();
+
+        echo "สร้างกลุ่มใหม่และลิงก์หนังทั้งสองเรียบร้อยแล้ว (LinkID: $new_linkid)";
     }
 }
-
-
-
 
 ?>
 
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Admin</title>
+    <title>Link Movie</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
     <?php include('sidebar.html'); ?>
     <?php include('topbar.html'); ?>
     <main>
-        <h1>Manage Admin</h1>
-
-        <div class="desktop-manage-user">
-            <div class="search">
-                <!-- Search Form -->
-                <form action="" method="POST">
-                    <input type="hidden" name="username" value="<?php echo htmlspecialchars($username); ?>" />
-
-                    <div class="search-username">
-                        <input type="text" name="username" required class="form-search" placeholder="Username" />
-                        <button type="submit" name="search" class="search-button">
-                            <img src="icon/material-symbols_search.png" alt="search-icon">
-                        </button>
-                    </div>
-                </form>
-            </div>
-
-
-            <div class="manage-user">
-                <?php if ($showForm): ?>
-                    <form action="" method="POST">
-                        <input type="hidden" name="username" value="<?php echo htmlspecialchars($username); ?>" />
-
-                        <div class="content-manage-user">
-                            <div class="show-edit">
-                                <div class="show-info-firstname">
-                                    <label for="edit-firstname" class="label-info">Fistname</label>
-                                    <div class="edit-firstname">
-                                        <input type="text" id="edit-firstname" name="firstname" value="<?php echo htmlspecialchars($firstname); ?>" class="form-edit-info" required />
-                                    </div>
-                                </div>
-                                <div class="show-info-middlename">
-                                    <label for="edit-middlename" class="label-info">Middlename</label>
-                                    <div class="edit-middlename">
-                                        <input type="text" id="edit-middlename" name="middlename" value="<?php echo htmlspecialchars($middlename); ?>" class="form-edit-info" required />
-                                    </div>
-                                </div>
-                                <div class="show-info-lastname">
-                                    <label for="edit-lastname" class="label-info">Lastname</label>
-                                    <div class="edit-lastname">
-                                        <input type="text" id="edit-lastname" name="lastname" value="<?php echo htmlspecialchars($lastname); ?>" class="form-edit-info" required />
-                                    </div>
-                                </div>
-                            
-                                <div class="show-info-email">
-                                    <label for="edit-email" class="label-info">Email</label>
-                                    <div class="edit-email">
-                                        <input type="text" id="edit-email" name="email" value="<?php echo htmlspecialchars($email); ?>" class="form-edit-info" required />
-                                    </div>
-                                </div>
-
-                                <div class="show-info-phone">
-                                    <label for="edit-phone" class="label-info">Phone</label>
-                                    <div class="edit-phone">
-                                        <input type="number" id="edit-phone" name="phone" value="<?php echo htmlspecialchars($phone); ?>" class="form-edit-info" required />
-                                    </div>
-                                </div>
-
-                                <div class="show-info-rank">
-                                    <label for="edit-rank" class="label-info">Rank</label>
-                                    <div class="edit-phone">
-                                        <select id="edit-rank" name="rank" class="form-edit-info" required>
-                                            <?php
-                                            $country_result = mysqli_query($conn, "SELECT * FROM list WHERE ListID LIKE 'Rank%'");
-                                            while ($ct = mysqli_fetch_array($country_result)) {
-                                                $selected = ($ct['ListID'] == $rank) ? 'selected' : '';
-                                                echo '<option value="' . $ct['ListID'] . '" ' . $selected . '>' . $ct['Description'] . '</option>';
-                                            }
-                                            ?>
-                                        </select>
-                                    </div>
-                                </div>
-
-
-                                <button type="submit" name="update" class="save">Save Edit</button>
-                                <input type="hidden" name="username" value="<?php echo htmlspecialchars($username); ?>" />
-                                <button type="submit" name="delete" class="delete" onclick="return confirm('Are you sure you want to delete this user?');">Delete User</button>
-
+        <h1>Link Movie</h1>
+        <div class="link-main">
+            <div class="desktop-link-movie">
+                <form  method="POST"> <!-- กำหนด action ในฟอร์ม -->
+                    <div class="link-info">
+                        <div class="info-link-name">
+                            <label for="link-name-info" class="label-info">Movie Name</label>
+                            <div class="movie-name-link">
+                                <input type="text" name="name" class="form-add-info" value="<?php echo htmlspecialchars($movie_name); ?>" readonly />
                             </div>
-
-                            <div class="show-profile">
-                                <?php if (!empty($profileImage)): ?>
-                                    <label>Profile Image:</label><br>
-                                    <img src="data:image/jpeg;base64,<?php echo $profileImage; ?>" width="150"><br><br>
-                                <?php else: ?>
-                                    <img src="icon/User.png" width="150"><br><br>
-                                <?php endif; ?>
-                                <h1 name="username"><?php echo htmlspecialchars($username); ?></h1>
-                                <label name="Password">Password : <?php echo htmlspecialchars($password); ?></label>
-                            </div>
-
                         </div>
-                    </form>
+                        <div class="info-link-priority">
+                            <label for="link-priority-info" class="label-info">Priority</label>
+                            <div class="movie-priority-link">
+                                <input type="number" name="priority" class="form-add-info" required />
 
-                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                </form>
+                <div class="submit-btn">
+                        <button type="submit" name="submit" class="btn-add">Link Movie</button>
+                    </div>
             </div>
+            <div class="layout-table">
+                <div class="movie-linked">
+                        <h1>Linked Movie Name</h1>
+                    </div>
+
+
+                <div class="table-link-movie">
+                    
+                    <table>
+                        <?php
+                            $sql = "SELECT MovieID, Name FROM movie WHERE MovieID != ?";
+                            $stmt = $conn->prepare($sql);
+                            $stmt->bind_param("i", $movie_id);
+                            $stmt->execute();
+                            $result = $stmt->get_result();
+
+                            if ($result->num_rows > 0) {
+                                while ($row = $result->fetch_assoc()) {
+                                    echo "<div class='deco-row'>
+                                    <input type='radio' name='OmovieID' value='" . $row['MovieID'] . "' required> " . $row["Name"] . "</div>";
+
+
+                                }
+                            } else {
+                                echo "<tr><td colspan='2'>No results found</td></tr>";
+                            }
+                        ?>
+                    </table>
+                </div>
+            </div>
+            
         </div>
-        <div class="switch">
-            <a href="Super_manage_user.php">Switch to Admin</a>
-        </div
+    
+    
+</main>
+
+</body>
+</html>

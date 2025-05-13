@@ -220,7 +220,7 @@ if (isset($_POST['delete'])) {
             </div>
         </div>
         <div class="switch">
-            <a href="Super_manage_user.php">Switch to Admin</a>
+            <a href="Super_manage_user.php">Switch to User</a>
         </div>
     </main>
 </body>

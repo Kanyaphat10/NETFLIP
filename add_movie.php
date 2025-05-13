@@ -2,10 +2,11 @@
 include('config.php');
 session_start();
 
+
 if (isset($_POST['submit'])) {
     $name = $_POST['movie_name'];
     $rate_age = $_POST['rate-age'];
-    $rate = 0;  // ค่าเริ่มต้น
+    $rate = 0; 
     $studio = $_POST['studio'];
     $type = $_POST['type'];
     $country = $_POST['country'];
@@ -13,8 +14,9 @@ if (isset($_POST['submit'])) {
     $p_year = $_POST['production-year'];
     $e_date = $_POST['expire-date'];
 
+
     $stmt = $conn->prepare("INSERT INTO movie (Name, RateAge, Rate, StudioID, Type, Country, Description, Production_year, ExpireDate) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-    $stmt->bind_param("ssdisssis", $name, $rate_age, $rate, $studio, $type, $country, $description, $p_year, $e_date);
+    $stmt->bind_param("ssiisssis", $name, $rate_age, $rate, $studio, $type, $country, $description, $p_year, $e_date);
     $stmt->execute();
     $movie_id = $stmt->insert_id;
 
@@ -106,38 +108,38 @@ if (isset($_POST['submit'])) {
 
             const newEpisode = document.createElement("div");
             newEpisode.classList.add("episode");
+
             newEpisode.innerHTML = `
-        <input type="hidden" name="ep[]" value="${episodeCount + 1}">
+                <input type="hidden" name="ep[]" value="${episodeCount + 1}">
 
-        <div class="image-episode">
-            <div class="preview-container">
-                <img class="preview-image" src="icon/Ep_ Cover.png" alt="Image Preview" />
-            </div>
-            <input type="file" name="cover[]" accept="image/*" style="display: none;" onchange="previewImage(event)" required>
-            <button type="button" onclick="this.previousElementSibling.click()">Insert cover</button>
-        </div>
+                <div class="image-episode">
+                    <div class="preview-container">
+                        <img class="preview-image" src="icon/Ep_ Cover.png" alt="Image Preview" />
+                    </div>
+                    <input type="file" name="cover[]" accept="image/*" style="display: none;" onchange="previewImage(event)" required>
+                    <button type="button" onclick="openCoverFileInput(this)">Insert cover</button>
+                </div>
 
+                <div class="episode-info">
+                    <input type="text" name="ep_name[]" placeholder="Episode Name" class="form-add-info-episode" required>
+                    <input type="time" name="time[]" step="1" class="form-add-info-episode" required>
 
-        <div class="episode-info">
-        <input type="text" name="ep_name[]" placeholder="Episode Name" class="form-add-info-episode" required>
-        <input type="time" id="time" name="time[]" step="1" class="form-add-info-episode" required>
-        
-        
-        <div class="media-add">
-            <input type="file" id="media" name="media[]" class="form-add-info-episode" style="display: none;" onchange="handleFile(event)" required>
-            <button type="button" onclick="document.getElementById('media').click()" class="search-button"><span>Media</span><img src="icon/Folder Icon.png" alt="search-icon">
-            </button>
-        </div>
+                    <div class="media-add">
+                        <input type="file" name="media[]" class="form-add-info-episode" style="display: none;" onchange="handleFile(event)" required>
+                        <button type="button" onclick="openMediaFileInput(this)" class="search-button">
+                            <span>Media</span>
+                            <img src="icon/Folder Icon.png" alt="search-icon">
+                        </button>
+                    </div>
 
-        <input type="date" name="adding_date[]" class="form-add-info-episode" required>
-        <textarea name="ep_description[]" placeholder="Enter episode description" class="form-add-info-description-episode" required></textarea>
-        <h3 class="ep-num"> ${episodeCount + 1}</h3>
-        </div>
-        
-    `;
+                    <input type="date" name="adding_date[]" class="form-add-info-episode" required>
+                    <textarea name="ep_description[]" placeholder="Enter episode description" class="form-add-info-description-episode" required></textarea>
+                    <h3 class="ep-num"> ${episodeCount + 1}</h3>
+                </div>`;
 
             episodeContainer.appendChild(newEpisode);
         }
+
 
         function previewImage(event) {
             const reader = new FileReader();
@@ -151,6 +153,17 @@ if (isset($_POST['submit'])) {
             reader.readAsDataURL(event.target.files[0]);
         }
 
+        function openCoverFileInput(button) {
+            const input = button.closest('.image-episode').querySelector('input[type="file"]');
+            input.click();
+        }
+
+        function openMediaFileInput(button) {
+            const input = button.closest('.media-add').querySelector('input[type="file"]');
+            input.click();
+        }
+
+ 
         function handleFile(event) {
             const fileInput = event.target;
             const fileName = fileInput.files[0]?.name || "Media";
@@ -162,6 +175,8 @@ if (isset($_POST['submit'])) {
                 span.textContent = fileName;
             }
         }
+
+        
     </script>
 </head>
 
@@ -198,19 +213,24 @@ if (isset($_POST['submit'])) {
                     </div>
 
                     <!-- Director -->
-                <div class="director-add">
-                    <label for="director-name-info" class="label-info">Director</label>
-                    <div class="director-name-info">
-                        <?php
-                            $country_result = mysqli_query($conn, "SELECT PersonID, Firstname, Middlename, Lastname FROM person");
-                            while ($ct = mysqli_fetch_array($country_result)) {
-                                echo "<div class='deco-row'>
-                                        <input type='checkbox' name='director[]' value='" . $ct['PersonID'] . "'>" . $ct['Firstname'] . " " . $ct['Middlename'] . " " . $ct['Lastname'] . "
-                                    </div>";
-                            }
-                        ?>
+                    <div class="add-movie-director">
+                        <label class="label-info">Director</label>
+                        <div class="list-director-checkbox">
+                            <?php
+                                $country_result = mysqli_query($conn, "SELECT PersonID, Firstname, Middlename, Lastname FROM person");
+                                while ($ct = mysqli_fetch_array($country_result)) {
+                                    $person_id = $ct['PersonID'];
+                                    $fullname = $ct['Firstname'] . " " . $ct['Middlename'] . " " . $ct['Lastname'];
+                                    echo "<div class='checkbox-director'>";
+                                    echo "<label>";
+                                    echo "<input type='checkbox' name='director[]' value='$person_id'> $fullname";
+                                    echo "</label>";
+                                    echo "</div>";
+                                }
+                            ?>
+                        </div>
                     </div>
-                </div>
+
 
                     <!-- Country -->
                     <div class="country-add">
@@ -232,7 +252,7 @@ if (isset($_POST['submit'])) {
                     <div class="p-year">
                         <label for="production-year" class="label-info">Production Year</label>
                         <div class="production-year-info">
-                            <input type="number" id="production-year" name="production-year" placeholder="Enter production year" class="form-add-info" required>
+                            <input type="text" id="production-year" name="production-year" placeholder="Enter production year (1901-2155)" class="form-add-info" required>
                         </div>
                     </div>
 
@@ -269,7 +289,7 @@ if (isset($_POST['submit'])) {
                                 <label for="movie" class="label-type">Movie</label>
                             </div>
                             <div>
-                                <input type="radio" name="type" value="TyM02" id="series" />
+                                <input type="radio" name="type" value="TyM02" id="series" required />
                                 <label for="series" class="label-type">Series</label>
                             </div>
                         </div>
@@ -278,13 +298,15 @@ if (isset($_POST['submit'])) {
                     <button type="submit" name="submit" class="btn-add">Add Movie</button>
                 </div>
                 <div class="add-movie-2">
+
                     <!-- Description -->
                     <div class="description-add">
                         <label for="description" class="label-info">Description</label>
                         <div class="description-info">
-                            <textarea id="description" name="description" placeholder="Enter movie description" class="form-add-info-description" required></textarea>
+                            <textarea id="description" name="description" placeholder="Movie description" class="form-add-info-description"></textarea>
                         </div>
                     </div>
+
                     <!-- Episode Information -->
                     <div class="layout-episode">
                         <div id="episode-container">
@@ -295,6 +317,7 @@ if (isset($_POST['submit'])) {
                     </div>
                 </div>
                 <div class="add-movie-3">
+
                     <!-- Actor -->
                     <div class="add-movie-actor">
                         <label class="label-info">Actor</label>
@@ -312,6 +335,7 @@ if (isset($_POST['submit'])) {
 
                         </div>
                     </div>
+
                     <!-- Genre -->
                     <div class="add-movie-genre">
                         <label class="label-info">Genre</label>

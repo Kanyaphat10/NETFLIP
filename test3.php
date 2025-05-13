@@ -1,111 +1,38 @@
 <?php
-include('config.php');
-session_start();
+$conn = mysqli_connect("localhost", "root", "", "crud");
 
-/*
-Filter แทนการเลือกว่าผู้ใช้มีการเลือกFilterมั้ย
-1: ไม่มีเลือกไร
-2: เรียงชื่อจากA-Z
-3: เรียงชื่อจากZ-A
-4: search
-*/
-$Filter = 4;
-$Filcolumn = "m.Name"; // Columns to select
-$Search = "%2%"; // Text for search
-//SQL query
-if ($Filter == 1)
-{
-    $query = "
-        SELECT
-            s.Name AS Studio,
-            m.Name AS Movie,
-            l.Description AS Type,
-            COUNT(e.MovieID) AS num_of_Episode,
-            m.Description,
-            m.ExpireDate
-        FROM Movie m
-        JOIN Studio s ON s.StudioID = m.StudioID
-        LEFT JOIN Episode e ON m.MovieID = e.MovieID
-        JOIN List l ON m.Type = l.ListID
-        GROUP BY s.Name,m.Name, l.Description, m.Description, m.ExpireDate
-        ";
-}
-elseif ($Filter == 2)
-{
-    $query = "
-        SELECT 
-            s.Name AS Studio,
-            m.Name AS Movie,
-            l.Description AS Type,
-            COUNT(e.MovieID) AS num_of_Episode,
-            m.Description,
-            m.ExpireDate
-        FROM Studio s JOIN Movie m ON s.StudioID = m.StudioID
-        LEFT JOIN Episode e ON m.MovieID = e.MovieID
-        JOIN List l ON m.Type = l.ListID
-        GROUP BY s.Name,m.Name, l.Description, m.Description, m.ExpireDate
-        ORDER BY $Filcolumn ASC;
-        ";
-}
-elseif ($Filter == 3)
-{
-    $query = "
-        SELECT 
-            s.Name AS Studio,
-            m.Name AS Movie,
-            l.Description AS Type,
-            COUNT(e.MovieID) AS num_of_Episode,
-            m.Description,
-            m.ExpireDate
-        FROM Studio s JOIN Movie m ON s.StudioID = m.StudioID
-        LEFT JOIN Episode e ON m.MovieID = e.MovieID
-        JOIN List l ON m.Type = l.ListID
-        GROUP BY s.Name,m.Name, l.Description, m.Description, m.ExpireDate
-        ORDER BY $Filcolumn DESC;
-        ";
-}
-elseif ($Filter == 4)
-{
-    $query = "
-        SELECT
-            s.Name AS Studio,
-            m.Name AS Movie,
-            l.Description AS Type,
-            COUNT(e.MovieID) AS num_of_Episode,
-            m.Description,
-            m.ExpireDate
-        FROM Movie m
-        JOIN Studio s ON s.StudioID = m.StudioID
-        LEFT JOIN Episode e ON m.MovieID = e.MovieID
-        JOIN List l ON m.Type = l.ListID
-        WHERE $Filcolumn LIKE '$Search'
-        GROUP BY s.Name,m.Name, l.Description, m.Description, m.ExpireDate;
-    ";
-}
-$result = $conn->query($query);
+if(isset($_POST['submit'])){
+    if($_POST['submit'] == "add"){
+        add();
+    }
+    elseif($_POST["submit"] == "edit"){
+        edit();
+    }
+    else{
 
-if ($result && $result->num_rows > 0)
-{
-    //Get table column names
-    echo "<table border='1x' cellpadding='8' cellspacing='0'><tr>";
-    while ($column = $result->fetch_field())
-    {
-        echo "<th>{$column->name}</th>";
+        delete();
     }
-    echo "</tr>";
-    while ($row = $result->fetch_assoc())
-    {
-        echo "<tr>";
-        foreach ($row as $value)
-        {
-            echo "<td>$value</td>";
-        }
-        echo "</tr>";
-    }
-    echo "</table>";
+    
 }
-else
-{
-    echo "Not found table";
+
+function add(){
+    global $conn;
+    $name = $_POST['name'];
+    $filename = $_POST['file']['name'];
+    $tmpName = $_POST['file']['tmp_name'];
+
+    $newfilename = uniqid() . "-"> $filename;
+    move_uploaded_file($tmpName, 'uploads/' . '$newfilename');
+    mysqli_query($conn, $query);
+
+    echo "<script> alert('User Added Successfully); document.location.href = 'test4.php;</script>";
+}
+
+function edit(){
+    
+}
+
+function delete(){
+    
 }
 ?>

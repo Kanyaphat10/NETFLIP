@@ -1,94 +1,65 @@
 <?php
+include('config.php');
+session_start();
 
-$sql = "
-SELECT
-    p.Name_of_package,
-    SUM(CASE 
-            WHEN s.CreateDate >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH) THEN p.Cost 
-            ELSE 0
-        END) AS Sum_of_price_last_month,
-    SUM(CASE 
-            WHEN s.CreateDate < DATE_SUB(CURDATE(), INTERVAL 1 MONTH) THEN p.Cost
-            ELSE 0
-        END) AS Sum_of_price_before_last_month
-FROM Subscript s
-LEFT JOIN Package p ON s.Name_of_package = p.Name_of_package
-GROUP BY p.Name_of_package;
-";
+if (isset($_SESSION['movie_id'])) {
+    $movie_id = $_SESSION['movie_id'];
 
-$result = $conn->query($sql);
+    $sql = "SELECT Name FROM movie WHERE MovieID = ?";
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("i", $movie_id);
+    $stmt->execute();
+    $result = $stmt->get_result();
 
-$labels = [];
-$last_month_data = [];
-$before_last_month_data = [];
-
-if ($result->num_rows > 0) {
-    while ($row = $result->fetch_assoc()) {
-        $labels[] = $row['Name_of_package'];
-        $last_month_data[] = (int)$row['Sum_of_price_last_month'];
-        $before_last_month_data[] = (int)$row['Sum_of_price_before_last_month'];
+    if ($result->num_rows > 0) {
+        $row = $result->fetch_assoc();
+        $movie_name = $row['Name'];
+    } else {
+        echo "Movie not found.";
+        exit;
     }
 } else {
-    echo "No data found!";
+    echo "No movie ID found in session.";
+    exit;
 }
 
-$conn->close();
-?>
+if(isset($_POST['submit'])){
+    if(isset($_POST['priority'])){
+        $priority = $_POST['priority']; 
+        if($priority == 1){
+            $stmt = $conn->prepare("INSERT INTO link (MovieID, Priority) VALUES (?, ?)");
+            $stmt->bind_param("ii", $movie_id, 1); 
+            $stmt->execute();
+        }
+        else{
+            if(isset($_POST['OmovieID'])){
+                $omovie_id = $_POST['OmovieID'];
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stacked Bar Chart</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
-<body>
-    <canvas id="myBarChart" width="400" height="200"></canvas>
-    <script>
-        var ctx = document.getElementById('myBarChart').getContext('2d');
-        var myBarChart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: <?php echo json_encode($labels); ?>, // PHP array converted to JS array
-                datasets: [{
-                    label: 'Last Month',
-                    data: <?php echo json_encode($last_month_data); ?>, // Last month data
-                    backgroundColor: '#FF5733',
-                },
-                {
-                    label: 'This Month',
-                    data: <?php echo json_encode($before_last_month_data); ?>, // Data from before last month
-                    backgroundColor: '#FFC300',
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        position: 'top',
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(tooltipItem) {
-                                return tooltipItem.dataset.label + ': $' + tooltipItem.raw;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    x: {
-                        stacked: true
-                    },
-                    y: {
-                        stacked: true,
-                        ticks: {
-                            beginAtZero: true
-                        }
-                    }
+                $linkid = null;
+
+                $stmt = $conn->prepare("SELECT LinkID FROM link WHERE MovieID = ?");
+                $stmt->bind_param("i", $omovie_id);
+                $stmt->execute();
+                $result = $stmt->get_result();
+                if ($result->num_rows > 0) {
+                    $row2 = $result->fetch_assoc();
+                    $linkid = $row['LinkID'];
+                }
+
+                if($linkid){
+                    $query = "SELECT MAX(Priority) AS max_priority FROM link WHERE LinkID = ?";
+                    $query->bind_param("i", $linkid);
+                    $query->execute();
+                    $result = $stmt->get_result();
+                    $row = $result->fetch_assoc();
+                    $linkIDgroup = $row['max_priority'] + 1;
+
+                    $stmt = $conn->prepare("INSERT INTO link (LinkID, MovieID, Priority) VALUES (?, ?, ?)");
+                    $stmt->bind_param("iii", $linkid, $movie_id, $linkIDgroup);
+                    $stmt->execute();
                 }
             }
-        });
-    </script>
-</body>
-</html>
+        }
+    }
+}
+?>

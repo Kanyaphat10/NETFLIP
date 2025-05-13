@@ -8,7 +8,7 @@ if (isset($_GET['report_type'])) {  // Check if report_type is set
     $reportType = $_GET['report_type'];  // Get report type from the button clicked
     
     // Create a file only if a specific report is requested
-    if ($reportType == "report1") {
+    if ($reportType == "report6") {
         // Query 1
         $sql1 = "SELECT l.Description,
                         (SELECT COUNT(c.CustomerID)
@@ -51,7 +51,7 @@ if (isset($_GET['report_type'])) {  // Check if report_type is set
         while ($row = $result3->fetch_assoc()) {
             $rows[] = [$row['MovieID'], $row['Name'], $row['ExpireDate'], $row['Remaining_time_Month'], $row['Remaining_time_days']];
         }
-    } elseif ($reportType == "report4") {
+    } elseif ($reportType == "report1") {
         // Query 4
         $sql4 = "SELECT c.CustomerID, c.Username, MAX(h.TimeView) AS Last_View_Time
                  FROM Customer AS c LEFT JOIN History AS h ON c.CustomerID = h.CustomerID
@@ -70,14 +70,14 @@ if (isset($_GET['report_type'])) {  // Check if report_type is set
                         (SELECT COUNT(m.MovieID)
                          FROM Movie m WHERE s.StudioID = m.StudioID) AS COUNT_of_movie
                   FROM Studio s
-                  ORDER BY COUNT_of_movie";
+                  ORDER BY COUNT_of_movie DESC";
         $result5 = $conn->query($sql5);
         $header = ['Studio Name', 'COUNT_of_movie'];
         $rows = [];
         while ($row = $result5->fetch_assoc()) {
             $rows[] = [$row['Name'], $row['COUNT_of_movie']];
         }
-    } elseif ($reportType == "report6") {
+    } elseif ($reportType == "report4") {
         // Query 6
         $sql6 = "SELECT m.Name, COUNT(f.CustomerID) AS Count_of_favorite_movie
                  FROM Movie m LEFT JOIN FavoriteMovie f ON m.MovieID = f.MovieID
@@ -155,7 +155,7 @@ if (isset($_GET['report_type'])) {  // Check if report_type is set
                 <table>
                     <tr class="title-report">
                         <th>Name Report</th>
-                        <th>Action</th>
+                        <th>Download</th>
                     </tr>
                     <tr>
                         <td>Customers who haven’t watched a movie in a month or more</td>

@@ -15,23 +15,24 @@ if (isset($_GET['filter'])) {
 }
 
 $sql = "SELECT 
-                studio.Name AS StudioName, 
-                movie.MovieID,
-                movie.Name AS MovieName, 
-                list.Description AS TypeDescription, 
-                episode.Ep AS EpisodeNumber, 
-                episode.Description AS EpisodeDescription, 
-                movie.ExpireDate
-            FROM 
-                studio
-            JOIN 
-                movie ON movie.StudioID = studio.StudioID
-            JOIN 
-                list ON movie.Type = list.ListID
-            JOIN 
-                episode ON movie.MovieID = episode.MovieID
-            WHERE 
-                list.ListID LIKE 'TyM%'";
+            studio.Name AS StudioName, 
+            movie.MovieID,
+            movie.Name AS MovieName, 
+            list.Description AS TypeDescription, 
+            episode.Ep AS EpisodeNumber, 
+            episode.Description AS EpisodeDescription, 
+            movie.ExpireDate
+        FROM 
+            studio
+        JOIN 
+            movie ON movie.StudioID = studio.StudioID
+        JOIN 
+            list ON movie.Type = list.ListID
+        LEFT JOIN 
+            episode ON movie.MovieID = episode.MovieID
+        WHERE 
+            list.ListID LIKE 'TyM%'
+        ";
 
 if (isset($filter_column)) {  // ตรวจสอบว่า $filter_column ถูกกำหนดหรือยัง
     if ($_SESSION['order'] == 'ASC') {

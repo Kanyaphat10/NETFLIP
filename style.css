@@ -97,6 +97,47 @@ body{
     align-items: flex-end;
 }
 
+.switch a{
+    color: white;
+    width: 148px;
+    height: 35px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #223C63;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+.btm-edit-subscription{
+    display: flex;
+    margin-top: 10px;
+    justify-content: center;
+    align-items: center;
+}
+
+
+.btm-edit-subscription a{
+    color: white;
+    width: 150px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-items: center;
+    background-color: #FC8A55;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    border: none;
+    cursor: pointer;
+}
+
 /* .login-page .cloud-group .cloud-1{
     position: absolute;
     width: 1530px;
@@ -519,7 +560,6 @@ main .dashboard-report-from-user .topic-report h4{
     max-width: 800px;
     margin: 0 auto;
     border-radius: 8px;
-    overflow-x: hidden;  /* Prevents horizontal overflow */
     overflow-y: scroll;  
     scrollbar-width: thin;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Adds a slight shadow around the table */
@@ -1116,6 +1156,21 @@ main .desktop-about-movie-add .add-info input{
     color: #223C63;
 }
 
+.deco-row-table {
+    display: flex;
+    justify-content: flex-start; 
+    align-items: center; 
+    height: 28px;
+    padding: 10px;
+    margin-bottom: 5px;
+    background-color: rgba(217, 217, 217, 0.3);
+    border-radius: 15px;
+    box-sizing: border-box;
+    font-size: 16px;
+    color: white;
+}
+
+
 .deco-row input {
     margin-right: 10px;
 }
@@ -1423,7 +1478,7 @@ main .desktop-add-studio input {
     height: 100vh;
 }
 
-.add-studio-info{
+.add-studio-info, .director-name-info{
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -1466,13 +1521,15 @@ main .desktop-add-studio input {
     display: flex;
     gap: 170px;
 }
-
+.show-profile label{
+    color: white;
+}
 main .manage-user .show-edit{
     display: flex;
     flex-direction: column;
     gap: 16px;
     width: 326px;
-    height: 400px;
+    height: 550px;
     background-color: #22293A;
     padding: 15px;
     box-sizing: border-box;
