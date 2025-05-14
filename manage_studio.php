@@ -13,7 +13,7 @@ if (isset($_POST['filter'])) {
 // $studio_filter = isset($_POST['studio_name']) ? $_POST['studio_name'] : '';
 
 
-$sql = "SELECT StudioID, Name, Phone, Email, Website FROM studio WHERE 1=1";
+$sql = "SELECT StudioID, Name, Phone, Email, Website FROM studio";
 
 // if ($studio_filter != '') {
 //     $sql .= " AND Name LIKE '%$studio_filter%'";

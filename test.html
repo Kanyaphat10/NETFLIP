@@ -1,99 +1,230 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>Display Selected HTML Table TR Values In Input Text</title>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <!-- <link rel="stylesheet" href="style.css"> -->
-         <style>
-            /* สไตล์สำหรับ div ของฟอร์ม */
-.add-movie-director {
-    margin: 20px 0;
-    padding: 10px;
-    background-color: #f4f4f4;
-    border-radius: 5px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-}
+<html lang="en">
 
-/* สไตล์สำหรับ label ของ Director */
-.label-info {
-    font-size: 16px;
-    font-weight: bold;
-    color: #333;
-    display: block;
-    margin-bottom: 8px;
-}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Movie and Episodes</title>
+    <link rel="stylesheet" href="style.css">
 
-/* สไตล์สำหรับกล่อง select */
-.list-director {
-    position: relative;
-}
+</head>
 
-.form-add-info {
-    width: 100%;
-    padding: 8px;
-    font-size: 14px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    background-color: #fff;
-    color: #333;
-    box-sizing: border-box;
-    outline: none;
-}
+<body class="add-movie">
+    <?php include('sidebar.html'); ?>
+    <?php include('topbar.html'); ?>
+    <main>
+        <h1>Add Movie</h1>
+        <div class="desktop-about-movie-add">
+            <form action="edit_movie.php?id=<?php echo $movie_id; ?>" method="POST">
+                <div class=" add-info">
+                    <!-- Movie Name -->
+                    <div class="name-add">
+                        <label for="movie_name" class="label-info">Name</label>
+                        <div class="movie-name-info">
+                            <input type="text" id="movie_name" name="movie_name"
+                                value="<?php echo htmlspecialchars($movie_name); ?>" class="form-add-info" required>
+                        </div>
+                    </div>
 
-/* เพิ่มสีพื้นหลังเมื่อมีการ hover บน select */
-.form-add-info:hover {
-    border-color: #007BFF;
-}
+                    <!-- Studio -->
+                    <div class="studio-add">
+                        <label for="studio" class="label-info">Studio</label>
+                        <div class="movie-studio-name-info">
+                            <select name="studio" id="studio" class="form-add-info" required>
+                                <?php
+                                $studio_result = mysqli_query($conn, "SELECT * FROM studio");
+                                while ($s = mysqli_fetch_array($studio_result)) {
+                                    $selected = ($s['StudioID'] == $studioid) ? 'selected' : '';
+                                    echo '<option value="' . $s['StudioID'] . '" ' . $selected . '>' . $s['Name'] . '</option>';
+                                }
+                                ?>
+                            </select>
+                        </div>
+                    </div>
 
-/* เพิ่มสีพื้นหลังเมื่อเลือก */
-.form-add-info:focus {
-    border-color: #0056b3;
-    background-color: #e6f7ff;
-}
+                    <!--Director -->
+                    <div class="add-movie-director">
+                        <label class="label-info">Director</label>
+                        <div class="list-director">
+                            <select id="director" name="director[]" class="form-add-info" required>
+                                <option value="" disabled selected>Default</option>
+                                <?php
+                                    $all_persons_result = mysqli_query($conn, "SELECT PersonID, Firstname, Middlename, Lastname FROM person");
+                                    
+                                    $selected_result = mysqli_query($conn, "SELECT PersonID FROM movie_person WHERE MovieID = '$movie_id' AND RoleID = 'Rol01'");
+                                    $selected_ids = [];
+                                    while ($row = mysqli_fetch_assoc($selected_result)) {
+                                        $selected_ids[] = $row['PersonID'];
+                                    }
 
-/* จัดการให้เลือกหลายๆ ตัวเลือกได้ดีขึ้น */
-.form-add-info[multiple] {
-    height: 150px; /* กำหนดความสูงของ dropdown */
-    resize: vertical; /* ให้สามารถปรับขนาดได้ */
-}
+                                    // Display directors as select options
+                                    while ($person = mysqli_fetch_assoc($all_persons_result)) {
+                                        $selected = in_array($person['PersonID'], $selected_ids) ? "selected" : "";
+                                        $full_name = htmlspecialchars($person['Firstname'] . " " . $person['Middlename'] . " " . $person['Lastname']);
+                                        echo "<option value='" . htmlspecialchars($person['PersonID']) . "' $selected>" . $full_name . "</option>";
+                                    }
+                                ?>
+                            </select>
 
-/* สไตล์สำหรับตัวเลือกใน select */
-.form-add-info option {
-    padding: 5px;
-    font-size: 14px;
-}
+                        </div>
+                    </div>
 
-/* สไตล์สำหรับตัวเลือกที่ถูกเลือก */
-.form-add-info option:checked {
-    background-color: #007BFF;
-    color: #fff;
-}
 
-.form-add-info[multiple] {
-    height: 150px; /* เพิ่มความสูง */
-    resize: vertical; /* ให้ปรับขนาดได้ */
-}
-         </style>
-        
-    </head>
-    <body>
-        <div class="add-movie-director">
-            <label class="label-info">Director</label>
-            <div class="list-director">
-                <select id="director" name="director[]" class="form-add-info" required multiple>
-                    <option value="" disabled selected>Default</option>
+                    <!-- Country -->
+                    <div class="country-add">
+                        <label for="country" class="label-info">Country</label>
+                        <div class="country-name-info">
+                            <select name="country" id="country" class="form-add-info" required>
+                                <option value="" disabled selected>Default</option>
+                                <?php
+                                $country_result = mysqli_query($conn, "SELECT * FROM list WHERE ListID LIKE 'Cou%'");
+                                while ($ct = mysqli_fetch_array($country_result)) {
+                                    // Check if the selected value matches the country
+                                    $selected = ($ct['ListID'] == $country) ? 'selected' : ''; // Assuming $country holds the selected country
+                                    echo '<option value="' . $ct['ListID'] . '" ' . $selected . '>' . $ct['Description'] . '</option>';
+                                }
+                                ?>
+                            </select>
+                        </div>
+                    </div>
+
+
+                    <!-- Production Year -->
+                    <div class="p-year">
+                        <label for="production-year" class="label-info">Production Year</label>
+                        <div class="production-year-info">
+                            <input type="number" id="p_year" name="p_year"
+                                value="<?php echo isset($p_year) ? htmlspecialchars($p_year) : ''; ?>"
+                                class="form-add-info" required>
+                        </div>
+                    </div>
+
+                    <!-- Expire Date -->
+                    <div class="e-date">
+                        <label for="expire-date" class="label-info">Expire Date</label>
+                        <div class="movie-name-info">
+                            <input type="date" id="e_date" name="e_date"
+                                value="<?php echo isset($e_date) ? htmlspecialchars($e_date) : ''; ?>"
+                                class="form-add-info" required>
+                        </div>
+                    </div>
+
+                    <!-- Rate Age -->
+                    <div class="rate-age-add">
+                        <label for="rate-age" class="label-info">Rate Age:</label>
+                        <div class="rate-age-info">
+                            <select name="rate-age" id="rate-age" class="form-add-info" required>
+                                <?php
+                                $rate_age_result = mysqli_query($conn, "SELECT * FROM list WHERE ListID LIKE 'Age%'");
+                                while ($r = mysqli_fetch_array($rate_age_result)) {
+                                    $selected = ($r['ListID'] == $rate_age) ? 'selected' : '';  // Use $r instead of $g
+                                    echo '<option value="' . htmlspecialchars($r['ListID']) . '" ' . $selected . '>' . htmlspecialchars($r['Description']) . '</option>';
+                                }
+                                ?>
+                            </select>
+                        </div>
+                    </div>
+
+
+                    <!-- Type (Movie/Series) -->
+                    <div class="type-add">
+                        <label for="type" class="label-info">Type</label>
+                        <div class="input-type">
+                            <div>
+                                <input type="radio" name="type" value="TyM01" id="movie" <?php echo
+                                    ($movie_type=='TyM01' ) ? 'checked' : '' ; ?> required />
+                                <label for="movie" class="label-type">Movie</label>
+                            </div>
+                            <div>
+                                <input type="radio" name="type" value="TyM02" id="series" <?php echo
+                                    ($movie_type=='TyM02' ) ? 'checked' : '' ; ?> />
+                                <label for="series" class="label-type">Series</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" name="submit" class="btn-add">Edit Movie</button>
+                </div>
+                <div class="add-movie-2">
+                    <!-- Description -->
+                    <div class="description-add">
+                        <label for="description" class="label-info">Description</label>
+                        <div class="description-info">
+                            <textarea id="description" name="description" class="form-add-info-description"
+                                required><?php echo htmlspecialchars($description); ?></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Episode Information -->
+                    <div class="layout-episode">
+                        <div id="episode-container">
+                            <label class="label-info">Episode</label>
+                            <?php include('test2.php');?>
+                        </div>
+                    </div>
+                    <!-- <button type="button" onclick="addEpisode()">Add Episode</button> -->
+                </div>
+
+        </div>
+        <div class="add-movie-3">
+            <!-- Actor -->
+            <div class="add-movie-actor">
+                <label class="label-info">Actor</label>
+                <div class="list-actor">
                     <?php
-                        $country_result = mysqli_query($conn, "SELECT PersonID, Firstname, Middlename, Lastname FROM person");
-                        while ($ct = mysqli_fetch_array($country_result)) {
-                            echo "<option value='" . $ct['PersonID'] . "'>" . $ct['Firstname'] . " " . $ct['Middlename'] . " " . $ct['Lastname'] . "</option>";
-                        }
-                    ?>
-                </select>
-                
+                                $all_persons_result = mysqli_query($conn, "SELECT PersonID, Firstname, Middlename, Lastname FROM person");
+                                
+                                // Get selected actors for the movie
+                                $selected_result = mysqli_query($conn, "SELECT PersonID FROM movie_person WHERE MovieID = '$movie_id'");
+                                $selected_ids = [];
+                                while ($row = mysqli_fetch_assoc($selected_result)) {
+                                    $selected_ids[] = $row['PersonID'];
+                                }
+
+                                // Display actors
+                                while ($person = mysqli_fetch_assoc($all_persons_result)) {
+                                    $checked = in_array($person['PersonID'], $selected_ids) ? "checked" : "";
+                                    $full_name = htmlspecialchars($person['Firstname'] . " " . $person['Middlename'] . " " . $person['Lastname']);
+                                    echo "<div class='deco-row'>
+                                            <input type='checkbox' name='actor[]' value='" . htmlspecialchars($person['PersonID']) . "' $checked> " . 
+                                            $full_name . "
+                                        </div>";
+                                }
+                            ?>
+                </div>
+            </div>
+            <!-- Genre -->
+            <div class="add-movie-genre">
+                <label class="label-info">Genre</label>
+                <div class="list-genre">
+                    <?php
+                                // Get selected genres for the movie
+                                $selected_genres_result = mysqli_query($conn, "SELECT Genre FROM movie_genre WHERE MovieID = '$movie_id'");
+                                $selected_genres = [];
+                                while ($row = mysqli_fetch_assoc($selected_genres_result)) {
+                                    $selected_genres[] = $row['Genre'];
+                                }
+
+                                // Get all genres from the list
+                                $genre_result = mysqli_query($conn, "SELECT Description, ListID FROM list WHERE ListID LIKE 'GeM%'");
+                                while ($genre = mysqli_fetch_array($genre_result)) {
+                                    $checked = in_array($genre['ListID'], $selected_genres) ? "checked" : "";
+                                    $description = htmlspecialchars($genre['Description']);
+                                    echo "<div class='deco-row'>
+                                            <input type='checkbox' name='genre[]' value='" . htmlspecialchars($genre['ListID']) . "' $checked>
+                                            " . $description . "
+                                        </div>";
+                                }
+                            ?>
+                </div>
             </div>
         </div>
-        
-        
-    </body>
+        </div>
+        </form>
+        </div>
+    </main>
+
+
+</body>
+
 </html>

@@ -1,168 +1,190 @@
 <?php
-include('config.php');
-session_start();
 
-if (isset($_SESSION['movie_id'])) {
-    $movie_id = $_SESSION['movie_id'];
+// รับ movie_id
+if (!isset($movie_id) && isset($_GET['id'])) {
+    $movie_id = $_GET['id'];
+}
 
-    $sql = "SELECT Name FROM movie WHERE MovieID = ?";
+// ตรวจสอบ MovieID และดึงข้อมูล
+if (isset($movie_id)) {
+    // นับจำนวน Episode เพื่อใช้ใน JavaScript
+    $episodeCountSQL = "SELECT COUNT(*) AS total FROM episode WHERE MovieID = ?";
+    $stmt = $conn->prepare($episodeCountSQL);
+    $stmt->bind_param("i", $movie_id);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $episodeCountRow = $result->fetch_assoc();
+    $episodeCountFromDB = (int)$episodeCountRow['total'];
+    $stmt->close();
+
+    // ดึงข้อมูล Episode ทั้งหมด
+    $sql = "SELECT * FROM episode WHERE MovieID = ?";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $movie_id);
     $stmt->execute();
     $result = $stmt->get_result();
-
-    if ($result->num_rows > 0) {
-        $row = $result->fetch_assoc();
-        $movie_name = $row['Name'];
-    } else {
-        echo "Movie not found.";
-        exit;
-    }
+    $stmt->close();
 } else {
-    echo "No movie ID found in session.";
+    echo "<p style='color:red;'>Movie ID not provided.</p>";
     exit;
 }
 
-if (isset($_POST['submit'])) {
-    $priority = $_POST['priority'];
-    $omovie_id = $_POST['OmovieID'];
+// อัปเดตข้อมูล Episode ถ้ามีการกด submit
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["submit"])) {
+    $movie_id = $_POST['movie_id'];
+    $ep = $_POST['Ep'];
+    $ep_name = $_POST['Name'];
+    $time = $_POST['Time'];
+    $adate = $_POST['adate'];
+    $description = $_POST['Description'];
 
-    // ตรวจสอบ LinkID ของทั้ง movie_id และ omovie_id
-    $linkid1 = null;
-    $linkid2 = null;
+    // ตรวจสอบ media ที่มีอยู่
+    $existingMedia = $_POST['ExistingMedia'] ?? '';
 
-    $stmt1 = $conn->prepare("SELECT LinkID FROM link WHERE MovieID = ?");
-    $stmt1->bind_param("i", $movie_id);
-    $stmt1->execute();
-    $result1 = $stmt1->get_result();
-    if ($result1->num_rows > 0) {
-        $row1 = $result1->fetch_assoc();
-        $linkid1 = $row1['LinkID'];
-    }
-
-    $stmt2 = $conn->prepare("SELECT LinkID FROM link WHERE MovieID = ?");
-    $stmt2->bind_param("i", $omovie_id);
-    $stmt2->execute();
-    $result2 = $stmt2->get_result();
-    if ($result2->num_rows > 0) {
-        $row2 = $result2->fetch_assoc();
-        $linkid2 = $row2['LinkID'];
-    }
-
-    if ($linkid1 && $linkid2) {
-        if ($linkid1 == $linkid2) {
-            echo "ทั้งสองหนังถูกลิงก์แล้วในกลุ่มเดียวกัน (LinkID: $linkid1)";
-        } else {
-            echo "ทั้งสองหนังถูกลิงก์คนละกลุ่ม (LinkID: $linkid1 กับ $linkid2). ควร merge หรือแจ้งเตือนผู้ดูแล.";
-        }
-    } elseif ($linkid1 || $linkid2) {
-        // มีหนังหนึ่งเรื่องมี link แล้ว → ใช้ link เดิมลิงก์อีกเรื่อง
-        $link_to_use = $linkid1 ?? $linkid2;
-        $movie_to_link = $linkid1 ? $omovie_id : $movie_id;
-
-        $stmt = $conn->prepare("INSERT INTO link (LinkID, MovieID, Priority) VALUES (?, ?, ?)");
-        $stmt->bind_param("iii", $link_to_use, $movie_to_link, $priority);
-        $stmt->execute();
-
-        echo "ลิงก์หนังที่เหลือเข้ากลุ่ม LinkID: $link_to_use เรียบร้อยแล้ว";
+    if (!empty($_FILES['MediaFile']['name'])) {
+        $media_name = basename($_FILES['MediaFile']['name']);
+        $media_tmp = $_FILES['MediaFile']['tmp_name'];
+        move_uploaded_file($media_tmp, "uploads/media/" . $media_name);
     } else {
-        // ทั้งสองยังไม่มี LinkID → สร้างใหม่
-        $stmt = $conn->prepare("INSERT INTO link (MovieID, Priority) VALUES (?, ?)");
-        $stmt->bind_param("ii", $movie_id, $priority);
-        $stmt->execute();
-        $new_linkid = $conn->insert_id;
-
-        // อัปเดตให้ row แรกมี LinkID = ตัวเอง
-        $stmt_up = $conn->prepare("UPDATE link SET LinkID = ? WHERE MovieID = ?");
-        $stmt_up->bind_param("ii", $new_linkid, $movie_id);
-        $stmt_up->execute();
-
-        $oprioruty = $priority-1;
-        // ลิงก์ omovie_id ด้วย LinkID เดียวกัน
-        $stmt2 = $conn->prepare("INSERT INTO link (LinkID, MovieID, Priority) VALUES (?, ?, ?)");
-        $stmt2->bind_param("iii", $new_linkid, $omovie_id, $oprioruty);
-        $stmt2->execute();
-
-        echo "สร้างกลุ่มใหม่และลิงก์หนังทั้งสองเรียบร้อยแล้ว (LinkID: $new_linkid)";
+        $media_name = $existingMedia;
     }
+
+    // Update episode details
+    $stmt = $conn->prepare("UPDATE episode SET Ep_name = ?, Description = ?, Media = ? WHERE MovieID = ? AND Ep = ?");
+    $stmt->bind_param("sssii", $ep_name, $description, $media_name, $movie_id, $ep);
+    $stmt->execute();
+    echo "<pre>";
+    print_r($_POST);  // แสดงค่าทั้งหมดที่ถูกส่งมาใน POST
+    echo "</pre>";
+
+    // Insert additional episodes
+    if (!empty($_POST['ep_name'])) {
+        foreach ($_POST['ep_name'] as $key => $new_ep_name) {
+            $new_ep = $_POST['ep'][$key];
+            $ep_description = $_POST['ep_description'][$key];
+            $time = $_POST['time'][$key];
+            $adding_date = $_POST['adding_date'][$key];
+
+            $media_name = $_FILES['media']['name'][$key];
+            $media_tmp = $_FILES['media']['tmp_name'][$key];
+            $cover_name = $_FILES['cover']['name'][$key];
+            $cover_tmp = $_FILES['cover']['tmp_name'][$key];
+
+            move_uploaded_file($media_tmp, "uploads/media/" . $media_name);
+            move_uploaded_file($cover_tmp, "uploads/cover/" . $cover_name);
+
+            $stmt2 = $conn->prepare("INSERT INTO episode (ep, Ep_name, Description, Media, Cover, Time, Adding_Date, MovieID) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+            $stmt2->bind_param("issssssi", $new_ep, $new_ep_name, $ep_description, $media_name, $cover_name, $time, $adding_date, $movie_id);
+            $stmt2->execute();
+        }
+    }
+
+
+    echo "Episode updated and inserted successfully. <a href='edit_page.php'>Back</a>";
+    exit();
+
+
 }
 
 ?>
 
 
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Link Movie</title>
+    <title>Edit Movie Episodes</title>
     <link rel="stylesheet" href="style.css">
+    <script>
+        let episodeCount = <?php echo $episodeCountFromDB; ?>;
+
+        function addEpisode() {
+            episodeCount++;
+
+            const episodeContainer = document.getElementById("episode-container");
+            const newEpisode = document.createElement("div");
+            newEpisode.classList.add("episode");
+
+            newEpisode.innerHTML = `
+                <input type="hidden" name="ep[]" value="${episodeCount}">
+                <div class="image-episode">
+                    <div class="preview-container">
+                        <img class="preview-image" src="icon/Ep_ Cover.png" alt="Image Preview" />
+                    </div>
+                    <input type="file" name="cover[]" accept="image/*" style="display: none;" onchange="previewImage(event)" required>
+                    <button type="button" onclick="openCoverFileInput(this)">Insert cover</button>
+                </div>
+
+                <div class="episode-info">
+                    <input type="text" name="ep_name[]" placeholder="Episode Name" class="form-add-info-episode" required>
+                    <input type="time" name="time[]" step="1" class="form-add-info-episode" required>
+                    <div class="media-add">
+                        <input type="file" name="media[]" class="form-add-info-episode" style="display: none;" onchange="handleFile(event)" required>
+                        <button type="button" onclick="openMediaFileInput(this)" class="search-button">
+                            <span>Media</span>
+                            <img src="icon/Folder Icon.png" alt="search-icon">
+                        </button>
+                    </div>
+                    <input type="date" name="adding_date[]" class="form-add-info-episode" required>
+                    <textarea name="ep_description[]" placeholder="Enter episode description" class="form-add-info-description-episode" required></textarea>
+                    <h3 class="ep-num">${episodeCount}</h3>
+                </div>`;
+            episodeContainer.appendChild(newEpisode);
+        }
+
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                const imageContainer = event.target.closest('.image-episode');
+                const previewImage = imageContainer.querySelector('.preview-image');
+                previewImage.src = reader.result;
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        function openCoverFileInput(button) {
+            button.closest('.image-episode').querySelector('input[type="file"]').click();
+        }
+
+        function openMediaFileInput(button) {
+            button.closest('.media-add').querySelector('input[type="file"]').click();
+        }
+
+        function handleFile(event) {
+            const fileName = event.target.files[0]?.name || "Media";
+            event.target.nextElementSibling.querySelector('span').textContent = fileName;
+        }
+    </script>
 </head>
 <body>
-    <?php include('sidebar.html'); ?>
-    <?php include('topbar.html'); ?>
-    <main>
-        <h1>Link Movie</h1>
-        <div class="link-main">
-            <div class="desktop-link-movie">
-                <form  method="POST"> <!-- กำหนด action ในฟอร์ม -->
-                    <div class="link-info">
-                        <div class="info-link-name">
-                            <label for="link-name-info" class="label-info">Movie Name</label>
-                            <div class="movie-name-link">
-                                <input type="text" name="name" class="form-add-info" value="<?php echo htmlspecialchars($movie_name); ?>" readonly />
-                            </div>
-                        </div>
-                        <div class="info-link-priority">
-                            <label for="link-priority-info" class="label-info">Priority</label>
-                            <div class="movie-priority-link">
-                                <input type="number" name="priority" class="form-add-info" required />
 
-                            </div>
-                        </div>
-                    </div>
+    <?php if ($result->num_rows > 0): ?>
+        <?php while ($row = $result->fetch_assoc()): ?>
+            <form method="post" action="" enctype="multipart/form-data">
+                <input type="hidden" name="movie_id" value="<?php echo $movie_id; ?>">
+                <input type="hidden" name="Ep" value="<?php echo $row['Ep']; ?>">
+                <input type="hidden" name="MovieID" value="<?php echo $row['MovieID']; ?>">
 
-                    
-                </form>
-                <div class="submit-btn">
-                        <button type="submit" name="submit" class="btn-add">Link Movie</button>
-                    </div>
-            </div>
-            <div class="layout-table">
-                <div class="movie-linked">
-                        <h1>Linked Movie Name</h1>
-                    </div>
+                <label>Media File</label>
+                <input type="file" name="MediaFile">
+                <input type="hidden" name="ExistingMedia" value="<?php echo htmlspecialchars($row['Media']); ?>">
 
-
-                <div class="table-link-movie">
-                    
-                    <table>
-                        <?php
-                            $sql = "SELECT MovieID, Name FROM movie WHERE MovieID != ?";
-                            $stmt = $conn->prepare($sql);
-                            $stmt->bind_param("i", $movie_id);
-                            $stmt->execute();
-                            $result = $stmt->get_result();
-
-                            if ($result->num_rows > 0) {
-                                while ($row = $result->fetch_assoc()) {
-                                    echo "<div class='deco-row'>
-                                    <input type='radio' name='OmovieID' value='" . $row['MovieID'] . "' required> " . $row["Name"] . "</div>";
-
-
-                                }
-                            } else {
-                                echo "<tr><td colspan='2'>No results found</td></tr>";
-                            }
-                        ?>
-                    </table>
+                <div class="episode-info">
+                    <input type="text" name="Name" class="form-add-info-episode" value="<?php echo htmlspecialchars($row['Ep_name']); ?>" required>
+                    <input type="time" name="Time" class="form-add-info-episode" step="1" value="<?php echo htmlspecialchars($row['Time']); ?>" required>
+                    <input type="date" name="adate" class="form-add-info-episode" value="<?php echo htmlspecialchars($row['Adding_Date']); ?>" required>
+                    <textarea name="Description" class="form-add-info-description-episode" required><?php echo htmlspecialchars($row['Description']); ?></textarea>
+                    <h3 class="ep-num"><?php echo htmlspecialchars($row['Ep']); ?></h3>
                 </div>
-            </div>
-            
-        </div>
-    
-    
-</main>
+
+                <input type="submit" name="submit" value="Update">
+            </form>
+        <?php endwhile; ?>
+    <?php else: ?>
+        <p>No episodes found.</p>
+    <?php endif; ?>
+
+    <div id="episode-container"></div>
+    <button type="button" onclick="addEpisode()">Add Episode</button>
 
 </body>
 </html>
