@@ -452,7 +452,7 @@ main .dashboard-box-categories .first img{
 
 main .dashboard-box-categories .rank-other h5{
     color: white;
-    font-size: 20px;
+    font-size: 16px;
 }
 
 main .dashboard-box-categories .rank-other{
@@ -464,6 +464,48 @@ main .dashboard-box-categories .rank-other{
     color: white;
     background-color: rgba(217, 217, 217, 0.3);
 }
+
+/* main .dashboard-box-categories .rank-other {
+    width: 87.5px;
+    height: 116px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: white;
+    background-color: rgba(217, 217, 217, 0.3);
+    transition: all 0.3s ease; 
+}
+
+main .dashboard-box-categories .rank-other h5 {
+    color: white;
+    font-size: 16px;
+    text-align: center;
+    padding: 0 5px;
+}
+
+/* --- Responsive: Tablet --- */
+/*@media (max-width: 768px) {
+    main .dashboard-box-categories .rank-other {
+        width: 70px;
+        height: 95px;
+    }
+
+    main .dashboard-box-categories .rank-other h5 {
+        font-size: 14px;
+    }
+}
+
+/* --- Responsive: Mobile --- */
+/*@media (max-width: 480px) {
+    main .dashboard-box-categories .rank-other {
+        width: 60px;
+        height: 85px;
+    }
+
+    main .dashboard-box-categories .rank-other h5 {
+        font-size: 12px;
+    }
+} */
 
 /* report from user */
 main .dashboard-report-from-user{
